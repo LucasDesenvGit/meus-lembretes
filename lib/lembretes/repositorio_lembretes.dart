@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'lembrete.dart';
+import 'repeticao.dart';
 
 /// Os lembretes no banco (#5): o único lugar com SQL de lembretes, sempre
 /// parametrizado com `?` (ADR 0003). O [agora] vem de fora para os testes
@@ -12,7 +13,7 @@ import 'lembrete.dart';
 class RepositorioLembretes extends ChangeNotifier {
   RepositorioLembretes(this._banco, {this._agora = DateTime.now});
 
-  final DatabaseExecutor _banco;
+  final Database _banco;
   final DateTime Function() _agora;
 
   /// Grava um lembrete novo e o devolve com o id e a hora em que foi criado.
@@ -21,12 +22,14 @@ class RepositorioLembretes extends ChangeNotifier {
     String? nota,
     DateTime? data,
     HoraDoDia? hora,
+    Repeticao? repeticao,
   }) async {
     final novo = Lembrete(
       titulo: titulo.trim(),
       nota: _semVazio(nota),
       data: data == null ? null : DateTime(data.year, data.month, data.day),
       hora: hora,
+      repeticao: repeticao,
       criadoEm: _agoraSemFracao(),
     );
     final id = await _banco.insert('Lembrete', _paraLinha(novo));
@@ -37,6 +40,7 @@ class RepositorioLembretes extends ChangeNotifier {
       nota: novo.nota,
       data: novo.data,
       hora: novo.hora,
+      repeticao: novo.repeticao,
       criadoEm: novo.criadoEm,
     );
   }
@@ -69,11 +73,56 @@ class RepositorioLembretes extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Marca como feito agora.
-  Future<void> concluir(int id) => _alterarUm(id, {
-    'ConcluidoEm': instanteParaTexto(_agoraSemFracao()),
-    'AdiadoPara': null,
-  });
+  /// Marca como feito agora e devolve o Desfazer. O que se repete (#9) não
+  /// some: grava uma cópia feita (conta no dia e aparece nos Concluídos) e
+  /// vai para a próxima vez.
+  Future<Future<void> Function()> concluir(int id) async {
+    final antes = await buscar(id);
+    if (antes == null) throw StateError('lembrete $id não existe');
+    final repeticao = antes.repeticao;
+    final agora = _agoraSemFracao();
+    if (repeticao == null || antes.data == null) {
+      await _alterarUm(id, {
+        'ConcluidoEm': instanteParaTexto(agora),
+        'AdiadoPara': null,
+      });
+      return () => reabrir(id);
+    }
+    final proxima = proximaOcorrencia(repeticao, antes.data!, agora);
+    late final int copia;
+    await _banco.transaction((t) async {
+      copia = await t.insert('Lembrete', {
+        ..._paraLinha(antes),
+        'ConcluidoEm': instanteParaTexto(agora),
+        'AdiadoPara': null,
+        'Repeticao': null,
+      });
+      await t.update(
+        'Lembrete',
+        {'Data': dataParaTexto(proxima), 'AdiadoPara': null},
+        where: 'Id = ?',
+        whereArgs: [id],
+      );
+    });
+    notifyListeners();
+    return () async {
+      await _banco.transaction((t) async {
+        await t.delete('Lembrete', where: 'Id = ?', whereArgs: [copia]);
+        await t.update(
+          'Lembrete',
+          {
+            'Data': dataParaTexto(antes.data!),
+            'AdiadoPara': antes.adiadoPara == null
+                ? null
+                : instanteParaTexto(antes.adiadoPara!),
+          },
+          where: 'Id = ?',
+          whereArgs: [id],
+        );
+      });
+      notifyListeners();
+    };
+  }
 
   /// Adia o aviso para daqui a [quanto] (o "Adiar 10 min" da notificação, #8).
   Future<void> adiar(int id, Duration quanto) => _alterarUm(id, {
@@ -164,6 +213,7 @@ Map<String, Object?> _paraLinha(Lembrete l) => {
       ? null
       : instanteParaTexto(l.concluidoEm!),
   'AdiadoPara': l.adiadoPara == null ? null : instanteParaTexto(l.adiadoPara!),
+  'Repeticao': l.repeticao?.paraTexto(),
   'CriadoEm': instanteParaTexto(l.criadoEm),
 };
 
@@ -178,6 +228,9 @@ Lembrete _deLinha(Map<String, Object?> linha) {
     concluidoEm: texto('ConcluidoEm') == null
         ? null
         : textoParaInstante(texto('ConcluidoEm')!),
+    repeticao: texto('Repeticao') == null
+        ? null
+        : Repeticao.deTexto(texto('Repeticao')!),
     adiadoPara: texto('AdiadoPara') == null
         ? null
         : textoParaInstante(texto('AdiadoPara')!),

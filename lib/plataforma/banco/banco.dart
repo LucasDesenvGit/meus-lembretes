@@ -12,6 +12,8 @@ typedef ColunaNova = ({String tabela, String coluna, String definicao});
 const colunasNovas = <ColunaNova>[
   // #8: o "Adiar 10 min" da notificação.
   (tabela: 'Lembrete', coluna: 'AdiadoPara', definicao: 'TEXT'),
+  // #9: a repetição.
+  (tabela: 'Lembrete', coluna: 'Repeticao', definicao: 'TEXT'),
 ];
 
 /// Abre o banco e aplica o esquema, toda vez que o app abre (#5, ADR 0003).

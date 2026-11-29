@@ -45,6 +45,7 @@ void main() {
       'Hora',
       'ConcluidoEm',
       'AdiadoPara',
+      'Repeticao',
       'CriadoEm',
     ]);
   });

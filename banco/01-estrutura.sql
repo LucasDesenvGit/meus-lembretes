@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS Lembrete
     Hora        TEXT,   -- NULL: o dia todo
     ConcluidoEm TEXT,   -- NULL: pendente
     AdiadoPara  TEXT,   -- o "Adiar 10 min" da notificação (#8); NULL: na hora marcada
+    Repeticao   TEXT,   -- dia, semana:1,3, mes:31 ou ano:02-29 (#9); NULL: não repete
     CriadoEm    TEXT    NOT NULL,
     CHECK (Hora IS NULL OR Data IS NOT NULL)
 );

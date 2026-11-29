@@ -7,6 +7,7 @@ import 'hoje.dart';
 import 'lembrete.dart';
 import 'lista.dart';
 import '../plataforma/notificacoes/avisos.dart';
+import 'repeticao.dart';
 import 'repositorio_lembretes.dart';
 import 'tela_concluidos.dart';
 
@@ -96,16 +97,14 @@ class _TelaHojeState extends State<TelaHoje> {
     if (!semAnimacao) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
-    await widget.lembretes.concluir(id);
+    final texto = textoAoConcluir(lembrete, widget.agora());
+    final desfazer = await widget.lembretes.concluir(id);
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('Concluído: ${lembrete.titulo}'),
-          action: SnackBarAction(
-            label: 'Desfazer',
-            onPressed: () => widget.lembretes.reabrir(id),
-          ),
+          content: Text(texto),
+          action: SnackBarAction(label: 'Desfazer', onPressed: desfazer),
         ),
       );
   }
@@ -191,6 +190,9 @@ class _TelaHojeState extends State<TelaHoje> {
                         ? Icons.event_outlined
                         : Icons.schedule_rounded,
                     nota: lembrete.nota?.split('\n').first,
+                    repeticao: lembrete.repeticao == null
+                        ? null
+                        : textoDaRepeticao(lembrete.repeticao!),
                     atrasado: estaAtrasado(lembrete, agora),
                     feito: _saindo.contains(lembrete.id),
                     onAlternar: () => _concluir(lembrete),
