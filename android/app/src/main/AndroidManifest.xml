@@ -2,6 +2,16 @@
     <!-- Sem a permissão INTERNET: nada sai do celular (ADR 0002). Permissão nova
          pede ADR e entra em docs/DADOS-PESSOAIS.md.
          allowBackup="false": o banco não vai sozinho para o Google Drive (ADR 0003). -->
+
+    <!-- Os avisos (#8, ADR 0007). POST_NOTIFICATIONS vem do plugin. -->
+    <!-- Reagendar os avisos depois que o celular reinicia. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Avisar na hora exata: no Android 13+ sem pedir nada à pessoa; no 12, pela
+         permissão que já vem concedida. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission
+        android:name="android.permission.SCHEDULE_EXACT_ALARM"
+        android:maxSdkVersion="32" />
     <application
         android:label="Meus Lembretes"
         android:name="${applicationName}"
@@ -34,6 +44,26 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+
+        <!-- Os receptores do flutter_local_notifications (#8, ADR 0007): mostrar o
+             aviso agendado, reagendar depois de reiniciar ou de atualizar o app, e
+             tratar os botões Concluir e Adiar. -->
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationBootReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+        <receiver
+            android:exported="false"
+            android:name="com.dexterous.flutterlocalnotifications.ActionBroadcastReceiver" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

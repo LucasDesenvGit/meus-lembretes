@@ -51,6 +51,7 @@ class RepositorioLembretes extends ChangeNotifier {
   }
 
   /// Grava o título, a nota, a data e a hora de um lembrete que já existe.
+  /// Um adiamento da notificação deixa de valer: a hora nova é a que conta.
   Future<void> salvar(Lembrete lembrete) async {
     final id = lembrete.id;
     if (id == null) throw ArgumentError('lembrete sem id: use criar');
@@ -59,6 +60,7 @@ class RepositorioLembretes extends ChangeNotifier {
       ..remove('CriadoEm');
     linha['Titulo'] = lembrete.titulo.trim();
     linha['Nota'] = _semVazio(lembrete.nota);
+    linha['AdiadoPara'] = null;
     await _alterarUm(id, linha);
   }
 
@@ -68,8 +70,15 @@ class RepositorioLembretes extends ChangeNotifier {
   }
 
   /// Marca como feito agora.
-  Future<void> concluir(int id) =>
-      _alterarUm(id, {'ConcluidoEm': instanteParaTexto(_agoraSemFracao())});
+  Future<void> concluir(int id) => _alterarUm(id, {
+    'ConcluidoEm': instanteParaTexto(_agoraSemFracao()),
+    'AdiadoPara': null,
+  });
+
+  /// Adia o aviso para daqui a [quanto] (o "Adiar 10 min" da notificação, #8).
+  Future<void> adiar(int id, Duration quanto) => _alterarUm(id, {
+    'AdiadoPara': instanteParaTexto(_agoraSemFracao().add(quanto)),
+  });
 
   /// Volta a ficar pendente (o Desfazer do concluir).
   Future<void> reabrir(int id) => _alterarUm(id, {'ConcluidoEm': null});
@@ -142,6 +151,7 @@ Map<String, Object?> _paraLinha(Lembrete l) => {
   'ConcluidoEm': l.concluidoEm == null
       ? null
       : instanteParaTexto(l.concluidoEm!),
+  'AdiadoPara': l.adiadoPara == null ? null : instanteParaTexto(l.adiadoPara!),
   'CriadoEm': instanteParaTexto(l.criadoEm),
 };
 
@@ -156,6 +166,9 @@ Lembrete _deLinha(Map<String, Object?> linha) {
     concluidoEm: texto('ConcluidoEm') == null
         ? null
         : textoParaInstante(texto('ConcluidoEm')!),
+    adiadoPara: texto('AdiadoPara') == null
+        ? null
+        : textoParaInstante(texto('AdiadoPara')!),
     criadoEm: textoParaInstante(texto('CriadoEm')!),
   );
 }

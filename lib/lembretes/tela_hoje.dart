@@ -6,6 +6,7 @@ import 'folha_lembrete.dart';
 import 'hoje.dart';
 import 'lembrete.dart';
 import 'lista.dart';
+import '../plataforma/notificacoes/avisos.dart';
 import 'repositorio_lembretes.dart';
 import 'tela_concluidos.dart';
 
@@ -20,11 +21,13 @@ class TelaHoje extends StatefulWidget {
     super.key,
     required this.lembretes,
     required this.agora,
+    this.avisos,
     this.aoMudarVazio,
   });
 
   final RepositorioLembretes lembretes;
   final DateTime Function() agora;
+  final Avisos? avisos;
 
   /// Avisa quando a tela fica vazia ou deixa de ficar: vazia, ela mostra o
   /// próprio botão de criar, e o botão flutuante sai (como no protótipo).
@@ -118,6 +121,7 @@ class _TelaHojeState extends State<TelaHoje> {
     context,
     lembretes: widget.lembretes,
     agora: widget.agora,
+    avisos: widget.avisos,
     existente: existente,
   );
 

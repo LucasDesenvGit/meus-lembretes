@@ -41,6 +41,7 @@ Finder get campoNota => find.widgetWithText(TextField, 'Nota (opcional)');
 Finder atalho(String texto) => find.widgetWithText(ChoiceChip, texto);
 
 void main() {
+  testesDoContrasteDosSeletores();
   setUp(() async {
     repo = RepositorioLembretes(await bancoDeTeste(), agora: agora);
   });
@@ -55,7 +56,10 @@ void main() {
     expect(find.text('Novo lembrete'), findsWidgets);
     expect(tester.widget<ChoiceChip>(atalho('Hoje')).selected, isTrue);
     expect(tester.widget<ChoiceChip>(atalho('Dia todo')).selected, isTrue);
-    expect(find.text('Para hoje, o dia todo.'), findsOneWidget);
+    expect(
+      find.text('Para hoje, o dia todo: a hora já passou, sem aviso.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(
@@ -108,7 +112,7 @@ void main() {
     await tester.enterText(campoNota, 'na padaria da esquina');
     await tocar(tester, atalho('Amanhã'));
     await tocar(tester, atalho('18:00'));
-    expect(find.text('Para amanhã às 18:00.'), findsOneWidget);
+    expect(find.text('O celular avisa amanhã às 18:00.'), findsOneWidget);
     await tocar(tester, find.text('Salvar'));
 
     expect(find.byType(FolhaDoLembrete), findsNothing);
@@ -134,7 +138,7 @@ void main() {
 
     expect(find.text('Hora'), findsNothing);
     expect(
-      find.text('Sem data: fica no grupo Sem data da tela Hoje.'),
+      find.text('Sem data: fica no grupo Sem data, sem aviso.'),
       findsOneWidget,
     );
     await tocar(tester, find.text('Salvar'));
@@ -169,7 +173,7 @@ void main() {
       expect(find.text('Escolha a hora'), findsOneWidget);
       await tocar(tester, find.text('OK'));
       expect(
-        find.text('Para seg., 30 de nov. às 10:00.'),
+        find.text('O celular avisa seg., 30 de nov. às 10:00.'),
         findsOneWidget,
         reason: 'começa na próxima hora cheia',
       );
@@ -188,7 +192,7 @@ void main() {
     await tocar(tester, find.text('Ligar para o dentista'));
 
     expect(find.text('Editar lembrete'), findsOneWidget);
-    expect(find.text('Para hoje às 10:30.'), findsOneWidget);
+    expect(find.text('O celular avisa hoje às 10:30.'), findsOneWidget);
     await tester.enterText(campoTitulo, 'Ligar para a dentista');
     await tocar(tester, find.text('Salvar'));
 
@@ -264,6 +268,25 @@ void main() {
         await tocar(tester, find.text('Salvar'));
         expect(find.text('Escreva o que lembrar.'), findsOneWidget);
         expect(tester.takeException(), isNull);
+      },
+    );
+  }
+}
+
+void testesDoContrasteDosSeletores() {
+  for (final brilho in Brightness.values) {
+    testWidgets(
+      'tema ${brilho == Brightness.dark ? 'escuro' : 'claro'}: os seletores de data e hora têm contraste (WCAG 1.4.3)',
+      (tester) async {
+        final semantica = tester.ensureSemantics();
+        await abrir(tester, brilho: brilho);
+        await tocar(tester, find.text('Criar o primeiro lembrete'));
+        await tocar(tester, atalho('Outra data'));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await tocar(tester, find.text('OK'));
+        await tocar(tester, atalho('Outra'));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        semantica.dispose();
       },
     );
   }

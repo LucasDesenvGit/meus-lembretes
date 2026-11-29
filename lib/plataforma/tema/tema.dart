@@ -76,6 +76,11 @@ ThemeData temaDoApp(Brightness brilho) {
       surfaceTintColor: Colors.transparent,
       dragHandleColor: p.borda,
     ),
+    // Quadros e seletores na superfície, não no cinza do Material 3: sobre
+    // ele, o texto dos botões na primária ficava com 4,08:1 (WCAG 1.4.3; #8).
+    dialogTheme: DialogThemeData(backgroundColor: p.superficie),
+    datePickerTheme: DatePickerThemeData(backgroundColor: p.superficie),
+    timePickerTheme: TimePickerThemeData(backgroundColor: p.superficie),
     // Borda dos campos e dos atalhos com 3:1 sobre o fundo (WCAG 1.4.11).
     inputDecorationTheme: InputDecorationTheme(
       border: OutlineInputBorder(

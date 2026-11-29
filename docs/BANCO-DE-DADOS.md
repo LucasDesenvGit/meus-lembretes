@@ -38,6 +38,7 @@ erDiagram
         TEXT Data "AAAA-MM-DD; NULL: sem data"
         TEXT Hora "HH:MM; NULL: o dia todo; só com Data"
         TEXT ConcluidoEm "AAAA-MM-DDTHH:MM:SS; NULL: pendente"
+        TEXT AdiadoPara "AAAA-MM-DDTHH:MM:SS; o Adiar da notificação (#8)"
         TEXT CriadoEm "AAAA-MM-DDTHH:MM:SS"
     }
 ```

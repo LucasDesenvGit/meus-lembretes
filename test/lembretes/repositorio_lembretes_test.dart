@@ -19,6 +19,7 @@ Future<(RepositorioLembretes, Relogio)> repositorio() async {
 }
 
 void main() {
+  testesDoAdiamento();
   testesDoDesfazerEDosAvisos();
 
   test(
@@ -269,5 +270,54 @@ void testesDoDesfazerEDosAvisos() {
     await repo.concluidos();
     await repo.buscar(criado.id!);
     expect(avisos, 6, reason: 'ler não avisa');
+  });
+}
+
+void testesDoAdiamento() {
+  test(
+    'adiar grava para quando, a partir de agora; salvar e concluir desfazem',
+    () async {
+      final (repo, relogio) = await repositorio();
+      final criado = await repo.criar(
+        titulo: 'A',
+        data: DateTime(2026, 11, 28),
+        hora: (horas: 9, minutos: 0),
+      );
+
+      await repo.adiar(criado.id!, const Duration(minutes: 10));
+      expect(
+        (await repo.buscar(criado.id!))!.adiadoPara,
+        DateTime(2026, 11, 28, 9, 40, 15),
+      );
+
+      final adiado = (await repo.buscar(criado.id!))!;
+      await repo.salvar(
+        Lembrete(
+          id: adiado.id,
+          titulo: 'B',
+          data: adiado.data,
+          hora: (horas: 11, minutos: 0),
+          criadoEm: adiado.criadoEm,
+        ),
+      );
+      expect(
+        (await repo.buscar(criado.id!))!.adiadoPara,
+        isNull,
+        reason: 'a hora nova é a que conta',
+      );
+
+      await repo.adiar(criado.id!, const Duration(minutes: 10));
+      relogio.agora = DateTime(2026, 11, 28, 9, 45);
+      await repo.concluir(criado.id!);
+      expect((await repo.buscar(criado.id!))!.adiadoPara, isNull);
+    },
+  );
+
+  test('adiar um id que não existe avisa', () async {
+    final (repo, _) = await repositorio();
+    await expectLater(
+      repo.adiar(99, const Duration(minutes: 10)),
+      throwsStateError,
+    );
   });
 }

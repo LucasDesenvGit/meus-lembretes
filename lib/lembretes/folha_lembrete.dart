@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../plataforma/notificacoes/avisos.dart';
 import '../plataforma/tema/paleta.dart';
 import 'hoje.dart';
 import 'lembrete.dart';
+import 'plano_de_avisos.dart';
 import 'repositorio_lembretes.dart';
 
 /// O que a pessoa preencheu na folha.
@@ -30,10 +32,13 @@ class Excluir extends RespostaDaFolha {
 /// Abre a folha (#6) e grava o que a pessoa escolheu: cria, salva ou exclui.
 /// A barra de aviso diz o que aconteceu (Nielsen 1), e o excluir tem
 /// Desfazer em vez de modal de confirmação (Nielsen 3; aprovado na #3).
+/// Com os [avisos], salvar um lembrete que vai avisar oferece ligar as
+/// notificações, se ainda estiverem desligadas (#8).
 Future<void> criarOuEditar(
   BuildContext context, {
   required RepositorioLembretes lembretes,
   required DateTime Function() agora,
+  Avisos? avisos,
   Lembrete? existente,
 }) async {
   final mensageiro = ScaffoldMessenger.of(context);
@@ -71,6 +76,9 @@ Future<void> criarOuEditar(
       avisar(
         'Criado para ${textoDoAgendamento(novo.data, novo.hora, agora())}',
       );
+      if (avisos != null && context.mounted) {
+        await oferecerAvisos(context, avisos, novo, agora());
+      }
     case Salvar(:final dados):
       await lembretes.salvar(
         Lembrete(
@@ -84,6 +92,10 @@ Future<void> criarOuEditar(
         ),
       );
       avisar('Salvo: ${dados.titulo.trim()}');
+      final salvo = await lembretes.buscar(existente.id!);
+      if (avisos != null && salvo != null && context.mounted) {
+        await oferecerAvisos(context, avisos, salvo, agora());
+      }
     case Excluir():
       await lembretes.excluir(existente!.id!);
       avisar(
@@ -91,6 +103,48 @@ Future<void> criarOuEditar(
         desfazer: () => lembretes.restaurar(existente),
       );
   }
+}
+
+/// O quadro do protótipo (#3), antes do pedido do Android: diz para que
+/// servem as notificações, no momento em que fazem falta (Android, *Request
+/// runtime permissions*). Só aparece se o [lembrete] vai mesmo avisar, se as
+/// notificações estão desligadas e uma vez por abertura do app; negar não
+/// impede nada, e o caminho para ligar fica em Ajustes.
+Future<void> oferecerAvisos(
+  BuildContext context,
+  Avisos avisos,
+  Lembrete lembrete,
+  DateTime agora,
+) async {
+  final quando = quandoAvisar(lembrete);
+  if (avisos.jaPerguntou || quando == null || !quando.isAfter(agora)) return;
+  if (await avisos.ligados()) return;
+  avisos.jaPerguntou = true;
+  if (!context.mounted) return;
+  final permitir = await showDialog<bool>(
+    context: context,
+    builder: (contexto) => AlertDialog(
+      icon: const Icon(Icons.notifications_active_outlined),
+      title: const Text('Avisar na hora certa?'),
+      content: Text(
+        'Para tocar “${lembrete.titulo}” '
+        '${textoDoAgendamento(lembrete.data, lembrete.hora, agora)}, o Meus '
+        'Lembretes precisa mostrar notificações.\n\nO app não usa a internet: '
+        'nada sai do seu celular.',
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(contexto).pop(false),
+          child: const Text('Agora não'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(contexto).pop(true),
+          child: const Text('Permitir'),
+        ),
+      ],
+    ),
+  );
+  if (permitir ?? false) await avisos.pedirPermissao();
 }
 
 /// Os botões do pé da folha: 52 de altura e canto 16, como no protótipo. O
@@ -351,8 +405,8 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
                 Expanded(
                   child: Text(
                     data == null
-                        ? 'Sem data: fica no grupo Sem data da tela Hoje.'
-                        : 'Para ${textoDoAgendamento(data, hora, widget.agora)}.',
+                        ? fraseDoAviso(null, null, widget.agora)
+                        : fraseDoAviso(data, hora, widget.agora),
                     style: TextStyle(
                       fontSize: 14,
                       color: tema.colorScheme.onSurfaceVariant,

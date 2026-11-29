@@ -11,6 +11,7 @@ class Lembrete {
     this.data,
     this.hora,
     this.concluidoEm,
+    this.adiadoPara,
     required this.criadoEm,
   }) {
     if (titulo.trim().isEmpty) {
@@ -38,6 +39,9 @@ class Lembrete {
 
   /// `null` enquanto está pendente.
   final DateTime? concluidoEm;
+
+  /// Para quando o aviso foi adiado na notificação (#8); `null` é na hora marcada.
+  final DateTime? adiadoPara;
   final DateTime criadoEm;
 
   bool get concluido => concluidoEm != null;
@@ -51,11 +55,20 @@ class Lembrete {
       other.data == data &&
       other.hora == hora &&
       other.concluidoEm == concluidoEm &&
+      other.adiadoPara == adiadoPara &&
       other.criadoEm == criadoEm;
 
   @override
-  int get hashCode =>
-      Object.hash(id, titulo, nota, data, hora, concluidoEm, criadoEm);
+  int get hashCode => Object.hash(
+    id,
+    titulo,
+    nota,
+    data,
+    hora,
+    concluidoEm,
+    adiadoPara,
+    criadoEm,
+  );
 
   @override
   String toString() =>

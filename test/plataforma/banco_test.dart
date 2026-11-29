@@ -11,6 +11,7 @@ Future<List<String>> colunasDe(Database banco, String tabela) async =>
         .toList();
 
 void main() {
+  testesDaColunaAdiadoPara();
   group('comandosDoEsquema', () {
     final casos = <String, (String, List<String>)>{
       'separa pelo ponto e vírgula': (
@@ -43,6 +44,7 @@ void main() {
       'Data',
       'Hora',
       'ConcluidoEm',
+      'AdiadoPara',
       'CriadoEm',
     ]);
   });
@@ -136,5 +138,36 @@ void main() {
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'A'",
     );
     expect(tabelas, isEmpty);
+  });
+}
+
+void testesDaColunaAdiadoPara() {
+  test('um banco de antes da #8 ganha a coluna AdiadoPara ao abrir, sem perder nada', () async {
+    // Lê o esquema do asset: precisa do Flutter ligado antes.
+    TestWidgetsFlutterBinding.ensureInitialized();
+    sqfliteFfiInit();
+    final banco = await databaseFactoryFfiNoIsolate.openDatabase(
+      inMemoryDatabasePath,
+    );
+    addTearDown(banco.close);
+    // A tabela como era na #5.
+    await banco.execute(
+      'CREATE TABLE Lembrete (Id INTEGER NOT NULL CONSTRAINT PK_Lembrete PRIMARY KEY AUTOINCREMENT, '
+      'Titulo TEXT NOT NULL, Nota TEXT, Data TEXT, Hora TEXT, ConcluidoEm TEXT, CriadoEm TEXT NOT NULL)',
+    );
+    await banco.insert('Lembrete', {
+      'Titulo': 'Pagar a luz',
+      'CriadoEm': '2026-11-28T09:00:00',
+    });
+
+    await aplicarEsquema(
+      banco,
+      await rootBundle.loadString('banco/01-estrutura.sql'),
+    );
+
+    expect(await colunasDe(banco, 'Lembrete'), contains('AdiadoPara'));
+    final linha = (await banco.query('Lembrete')).single;
+    expect(linha['Titulo'], 'Pagar a luz');
+    expect(linha['AdiadoPara'], isNull);
   });
 }
