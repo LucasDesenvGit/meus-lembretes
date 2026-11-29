@@ -1,12 +1,20 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meus_lembretes/app.dart';
+import 'package:meus_lembretes/lembretes/repositorio_lembretes.dart';
 
-/// Abre o app com o tema do celular em [brilho].
+import 'apoio/banco_de_teste.dart';
+
+late RepositorioLembretes repo;
+
+/// Abre o app, com o banco vazio, no tema do celular em [brilho].
 Future<void> abrirApp(WidgetTester tester, Brightness brilho) async {
   tester.platformDispatcher.platformBrightnessTestValue = brilho;
   addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
-  await tester.pumpWidget(const MeusLembretesApp());
+  await tester.pumpWidget(
+    MeusLembretesApp(lembretes: repo, agora: () => DateTime(2026, 11, 28, 9)),
+  );
+  await tester.pumpAndSettle();
 }
 
 /// Toca na [aba] da barra de baixo (o título da tela tem o mesmo nome).
@@ -18,6 +26,8 @@ Future<void> irPara(WidgetTester tester, String aba) async {
 }
 
 void main() {
+  setUp(() async => repo = RepositorioLembretes(await bancoDeTeste()));
+
   for (final brilho in Brightness.values) {
     group('tema ${brilho == Brightness.dark ? 'escuro' : 'claro'}', () {
       testWidgets('abre no Hoje e troca para a Agenda pela barra de baixo', (
