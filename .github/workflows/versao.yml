@@ -1,0 +1,158 @@
+# Versão (#11, ADR 0010): o .apk de release, assinado com a chave dos segredos,
+# conferido (a assinatura e nenhuma permissão de internet) e publicado.
+# - tag vX.Y.Z (na main): o Release "Meus Lembretes X.Y.Z";
+# - push no develop (e à mão): a pré-versão "desenvolvimento", para testar no
+#   celular antes de publicar.
+name: Versão
+
+on:
+  push:
+    branches: [develop]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: versao-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # A impressão digital do certificado da chave (pública; está no README).
+  CERTIFICADO_SHA256: ae85ee8d6974b621fff569f42b6357f7b96689e339acca1eeee94c723d5c7fbe
+
+jobs:
+  apk:
+    name: .apk assinado
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # O número de build é a contagem de commits (ADR 0004).
+          fetch-depth: 0
+
+      - name: A chave de assinatura, dos segredos
+        id: chave
+        env:
+          ASSINATURA_JKS_BASE64: ${{ secrets.ASSINATURA_JKS_BASE64 }}
+          ASSINATURA_SENHA: ${{ secrets.ASSINATURA_SENHA }}
+          ASSINATURA_ALIAS: ${{ secrets.ASSINATURA_ALIAS }}
+        run: |
+          if [ -z "$ASSINATURA_JKS_BASE64" ] || [ -z "$ASSINATURA_SENHA" ] || [ -z "$ASSINATURA_ALIAS" ]; then
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              echo "::error::Faltam os segredos ASSINATURA_*: sem a chave, nada é publicado (CONTRIBUINDO.md, Publicar uma versão)."
+              exit 1
+            fi
+            echo "::warning::Faltam os segredos ASSINATURA_*: a pré-versão não foi publicada (CONTRIBUINDO.md, Publicar uma versão)."
+            echo "tem=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$ASSINATURA_JKS_BASE64" | base64 -d > "$RUNNER_TEMP/assinatura.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/assinatura.jks"
+            echo "storePassword=$ASSINATURA_SENHA"
+            echo "keyAlias=$ASSINATURA_ALIAS"
+            echo "keyPassword=$ASSINATURA_SENHA"
+          } > android/key.properties
+          echo "tem=true" >> "$GITHUB_OUTPUT"
+
+      - name: O nome e o número da versão
+        if: steps.chave.outputs.tem == 'true'
+        id: versao
+        run: |
+          numero=$(git rev-list --count HEAD)
+          base=$(sed -nE 's/^version: *([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' pubspec.yaml)
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            nome="${GITHUB_REF_NAME#v}"
+            if [ "$nome" != "$base" ]; then
+              echo "::error::A tag $GITHUB_REF_NAME não bate com a version: $base do pubspec.yaml (rode scripts/publicar.sh)."
+              exit 1
+            fi
+          else
+            nome="$base-dev.$numero"
+          fi
+          echo "nome=$nome" >> "$GITHUB_OUTPUT"
+          echo "numero=$numero" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@v6
+        if: steps.chave.outputs.tem == 'true'
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      - uses: subosito/flutter-action@v2
+        if: steps.chave.outputs.tem == 'true'
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+
+      - name: O .apk de release, um por processador
+        if: steps.chave.outputs.tem == 'true'
+        run: |
+          flutter pub get
+          flutter build apk --release --split-per-abi \
+            --build-name="${{ steps.versao.outputs.nome }}" \
+            --build-number="${{ steps.versao.outputs.numero }}"
+
+      - name: Confere a assinatura e que não tem internet
+        if: steps.chave.outputs.tem == 'true'
+        run: |
+          ferramentas=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          for apk in build/app/outputs/flutter-apk/app-arm64-v8a-release.apk build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk; do
+            "$ferramentas/apksigner" verify --print-certs "$apk" > certificado.txt
+            if ! grep -q "certificate SHA-256 digest: $CERTIFICADO_SHA256" certificado.txt; then
+              echo "::error::$apk não foi assinado com a chave do app."
+              cat certificado.txt
+              exit 1
+            fi
+            if "$ferramentas/aapt2" dump permissions "$apk" | grep -q "android.permission.INTERNET'"; then
+              echo "::error::$apk pede a permissão INTERNET (ADR 0002)."
+              exit 1
+            fi
+          done
+
+      - name: Os arquivos e as notas
+        if: steps.chave.outputs.tem == 'true'
+        run: |
+          nome="${{ steps.versao.outputs.nome }}"
+          mkdir publicar
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "publicar/meus-lembretes-$nome.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "publicar/meus-lembretes-$nome-32bits.apk"
+          (cd publicar && sha256sum ./*.apk > SHA256SUMS.txt)
+          {
+            if [ "$GITHUB_REF_TYPE" = tag ]; then
+              bash scripts/changelog.sh secao "$nome" --sem-tecnico
+            else
+              echo "> **Versão de desenvolvimento**, do commit ${GITHUB_SHA::7} do develop, para testar antes de publicar. Muda a cada merge."
+              echo
+              bash scripts/changelog.sh juntar --sem-tecnico || echo "Nada novo desde a última versão."
+            fi
+            echo
+            echo "## Como instalar ou atualizar"
+            echo
+            echo "1. No celular, baixe o \`meus-lembretes-$nome.apk\` aqui embaixo, em **Assets**. O \`-32bits\` é só para celulares antigos, se o outro não instalar."
+            echo "2. Abra o arquivo baixado. Se o Android pedir, permita instalar apps desta fonte."
+            echo "3. Para atualizar, instale o novo por cima: os lembretes continuam."
+            echo
+            echo "O passo a passo, com o que fazer se o Play Protect avisar, está no [README](https://github.com/${{ github.repository }}#instalar)."
+          } > notas.md
+
+      - name: Publica
+        if: steps.chave.outputs.tem == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nome="${{ steps.versao.outputs.nome }}"
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            gh release create "$GITHUB_REF_NAME" publicar/* \
+              --title "Meus Lembretes $nome" --notes-file notas.md
+          else
+            gh release delete desenvolvimento --cleanup-tag --yes 2>/dev/null || true
+            gh release create desenvolvimento publicar/* --target "$GITHUB_SHA" \
+              --prerelease --title "Meus Lembretes · desenvolvimento ($nome)" \
+              --notes-file notas.md
+          fi

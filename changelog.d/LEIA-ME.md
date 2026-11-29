@@ -18,4 +18,4 @@ Um título de tipo, uma só vez cada, com pelo menos uma entrada: `### Funcional
 
 ## Na publicação
 
-O script de publicar (chega com a #11) junta os arquivos numa seção `## [X.Y.Z] — data` do `CHANGELOG.md`, por tipo, apaga os arquivos, troca a `version:` do `pubspec.yaml` e faz o commit `chore: versão X.Y.Z`.
+O `scripts/publicar.sh X.Y.Z` (passo a passo no `CONTRIBUINDO.md`, "Publicar uma versão") junta os arquivos numa seção `## [X.Y.Z] — data` do `CHANGELOG.md`, por tipo, apaga os arquivos, troca a `version:` do `pubspec.yaml` e faz o commit `chore: versão X.Y.Z`.

@@ -1,7 +1,17 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
+}
+
+// A chave de assinatura (#11, ADR 0010): o android/key.properties só existe na CI,
+// montado a partir dos segredos do GitHub. Nunca entra no repositório (.gitignore).
+val chave = Properties().apply {
+    val arquivo = rootProject.file("key.properties")
+    if (arquivo.exists()) FileInputStream(arquivo).use { load(it) }
 }
 
 android {
@@ -27,10 +37,23 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (!chave.isEmpty) {
+            create("release") {
+                storeFile = file(chave.getProperty("storeFile"))
+                storePassword = chave.getProperty("storePassword")
+                keyAlias = chave.getProperty("keyAlias")
+                keyPassword = chave.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // Por enquanto assinado com a chave de depuração; a chave de verdade chega com a #11.
-            signingConfig = signingConfigs.getByName("debug")
+            // Na CI, a chave de verdade; na máquina, sem o key.properties, a de
+            // depuração, que não serve para atualizar o app instalado do Release.
+            signingConfig = signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
         }
     }
 }

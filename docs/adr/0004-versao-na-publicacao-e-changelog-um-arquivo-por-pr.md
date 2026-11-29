@@ -25,4 +25,4 @@ Aqui as publicações vão ser poucas (um `.apk` de vez em quando), e o Android 
 - **Negativas:**
   - quem publica escolhe o número: um `feat` com título de `fix` passa despercebido (o título do PR no tipo certo continua importando);
   - o `.apk` gerado fora da CI (na máquina, sem `--build-number`) sai com o build do `pubspec.yaml`, e não serve para atualizar o instalado.
-- **Na prática:** o formato do `changelog.d/` está no [`changelog.d/LEIA-ME.md`](../../changelog.d/LEIA-ME.md); o script de publicar e o workflow do Release chegam com a [#11](https://github.com/LucasDesenvGit/meus-lembretes/issues/11). Não mexa no `CHANGELOG.md` nem na `version:` num PR.
+- **Na prática:** o formato do `changelog.d/` está no [`changelog.d/LEIA-ME.md`](../../changelog.d/LEIA-ME.md); o script de publicar é o `scripts/publicar.sh`, e o workflow do Release, o `.github/workflows/versao.yml` ([ADR 0010](0010-apk-assinado-pela-ci-e-publicado-no-release.md)). Não mexa no `CHANGELOG.md` nem na `version:` num PR.
