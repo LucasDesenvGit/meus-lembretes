@@ -12,8 +12,10 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_local_notifications: ^23.0.4
   material_ui: ^1.11.1
   sqflite: ^2.4.6
+  timezone: ^0.11.2
 
 dev_dependencies:
   flutter_test:

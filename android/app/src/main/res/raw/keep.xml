@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O ícone da notificação só é citado pelo nome, no Dart: sem esta linha, o
+     encolhimento de recursos do release o apaga, e o aviso falha calado (#8). -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notificacao" />

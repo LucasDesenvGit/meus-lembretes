@@ -6,8 +6,9 @@ O que o app guarda, onde, e o que sai do celular. Tabela ou coluna com dado pess
 
 | Dado | Onde | Por quê |
 |---|---|---|
-| Título, nota, data, hora, quando foi criado e quando foi feito, de cada lembrete | o arquivo `meus_lembretes.db`, SQLite no armazenamento privado do app (`/data/data/<pacote>/databases/`), tabela `Lembrete` (#5) | é o próprio lembrete |
-| Avisos agendados (título do lembrete e a hora) | o agendador de alarmes e as notificações do Android | para avisar na hora, com o app fechado |
+| Título, nota, data, hora, quando foi criado, quando foi feito e para quando foi adiado, de cada lembrete | o arquivo `meus_lembretes.db`, SQLite no armazenamento privado do app (`/data/data/<pacote>/databases/`), tabela `Lembrete` (#5) | é o próprio lembrete |
+| Avisos agendados (título, a 1ª linha da nota e a hora) | o agendador de alarmes do Android e as preferências privadas do app, onde o `flutter_local_notifications` os guarda para reagendar depois de reiniciar ([ADR 0007](adr/0007-avisos-por-notificacao-local-com-alarme-exato.md)) | para avisar na hora, com o app fechado |
+| Se o app já ofereceu ligar as notificações | só na memória, até fechar o app | para não perguntar a cada lembrete salvo |
 
 Outros apps não leem o armazenamento privado. Quem tem o celular desbloqueado vê os lembretes, como em qualquer app.
 
@@ -22,9 +23,10 @@ Outros apps não leem o armazenamento privado. Quem tem o celular desbloqueado v
 
 | Permissão | Para quê | Desde |
 |---|---|---|
-| `POST_NOTIFICATIONS` | mostrar o aviso (Android 13 ou mais novo pergunta à pessoa) | #8 |
-| `SCHEDULE_EXACT_ALARM` ou `USE_EXACT_ALARM` | avisar na hora exata, não "mais ou menos" | #8 |
-| `RECEIVE_BOOT_COMPLETED` | reagendar os avisos depois que o celular reinicia | #8 |
+| `POST_NOTIFICATIONS` | mostrar o aviso; no Android 13 ou mais novo, o app explica para que serve e só então o Android pergunta à pessoa | #8 |
+| `USE_EXACT_ALARM` (e `SCHEDULE_EXACT_ALARM` só até o Android 12) | avisar na hora exata, não "mais ou menos"; não pergunta nada à pessoa | #8 |
+| `RECEIVE_BOOT_COMPLETED` | reagendar os avisos depois que o celular reinicia ou o app é atualizado | #8 |
+| `VIBRATE` | vibrar com o aviso (vem do plugin) | #8 |
 
 ## Apagar tudo
 

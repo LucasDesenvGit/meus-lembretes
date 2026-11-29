@@ -6,10 +6,13 @@ plugins {
 
 android {
     namespace = "io.github.lucasdesenvgit.meus_lembretes"
-    compileSdk = flutter.compileSdkVersion
+    // O flutter_local_notifications pede o SDK 37 para compilar (ADR 0007).
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        // O plugin de avisos usa APIs de data do Java 8+ também no Android 8 (ADR 0007).
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -40,4 +43,8 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

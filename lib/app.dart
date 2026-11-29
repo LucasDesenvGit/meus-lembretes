@@ -5,21 +5,25 @@ import 'ajustes/tela_ajustes.dart';
 import 'lembretes/folha_lembrete.dart';
 import 'lembretes/repositorio_lembretes.dart';
 import 'lembretes/tela_hoje.dart';
+import 'plataforma/notificacoes/avisos.dart';
 import 'plataforma/tema/tema.dart';
 
 /// O app: tema claro ou escuro, que segue o do celular, em português (#4, ADR 0002).
 /// Os [lembretes] e o relógio ([agora]) chegam de fora: no celular, o banco
 /// do aparelho e a hora de verdade; nos testes, um banco em memória e uma
-/// hora fixa.
+/// hora fixa. Sem os [avisos] (nos testes que não tratam deles), o app
+/// funciona igual, só não oferece ligar as notificações.
 class MeusLembretesApp extends StatelessWidget {
   const MeusLembretesApp({
     super.key,
     required this.lembretes,
     this.agora = DateTime.now,
+    this.avisos,
   });
 
   final RepositorioLembretes lembretes;
   final DateTime Function() agora;
+  final Avisos? avisos;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +35,7 @@ class MeusLembretesApp extends StatelessWidget {
       locale: const Locale('pt', 'BR'),
       supportedLocales: const [Locale('pt', 'BR')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      home: Inicio(lembretes: lembretes, agora: agora),
+      home: Inicio(lembretes: lembretes, agora: agora, avisos: avisos),
     );
   }
 }
@@ -39,10 +43,16 @@ class MeusLembretesApp extends StatelessWidget {
 /// As três abas na barra de baixo, sempre visíveis (NN/g, *Basic Patterns for
 /// Mobile Navigation*; Material 3, *Navigation bar*: de 3 a 5 destinos).
 class Inicio extends StatefulWidget {
-  const Inicio({super.key, required this.lembretes, required this.agora});
+  const Inicio({
+    super.key,
+    required this.lembretes,
+    required this.agora,
+    this.avisos,
+  });
 
   final RepositorioLembretes lembretes;
   final DateTime Function() agora;
+  final Avisos? avisos;
 
   @override
   State<Inicio> createState() => _InicioState();
@@ -62,10 +72,11 @@ class _InicioState extends State<Inicio> {
           0 => TelaHoje(
             lembretes: widget.lembretes,
             agora: widget.agora,
+            avisos: widget.avisos,
             aoMudarVazio: (vazia) => setState(() => _hojeVazia = vazia),
           ),
           1 => const TelaAgenda(),
-          _ => const TelaAjustes(),
+          _ => TelaAjustes(avisos: widget.avisos),
         },
       ),
       // "Novo lembrete" com o texto, não só o "+" (Nielsen 6; aprovado na #3).
@@ -75,6 +86,7 @@ class _InicioState extends State<Inicio> {
                 context,
                 lembretes: widget.lembretes,
                 agora: widget.agora,
+                avisos: widget.avisos,
               ),
               icon: const Icon(Icons.add_rounded),
               label: const Text(

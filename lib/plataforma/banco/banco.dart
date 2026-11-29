@@ -9,7 +9,10 @@ typedef ColunaNova = ({String tabela, String coluna, String definicao});
 
 /// As colunas novas, na ordem em que entraram. Cada uma também está na
 /// CREATE TABLE do `banco/01-estrutura.sql`, para quem instala do zero.
-const colunasNovas = <ColunaNova>[];
+const colunasNovas = <ColunaNova>[
+  // #8: o "Adiar 10 min" da notificação.
+  (tabela: 'Lembrete', coluna: 'AdiadoPara', definicao: 'TEXT'),
+];
 
 /// Abre o banco e aplica o esquema, toda vez que o app abre (#5, ADR 0003).
 /// Os testes passam a [fabrica] do `sqflite_common_ffi` e um banco em memória.
