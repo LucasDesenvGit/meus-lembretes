@@ -1,0 +1,40 @@
+# Registros de decisão de arquitetura (ADRs)
+
+Cada ADR registra **uma** decisão técnica que afeta a forma do app: o problema, as alternativas, o que foi escolhido e o custo dessa escolha. Assim, quem chegar depois (inclusive o Claude Code) entende **por que** o código é como é antes de mudar.
+
+## Quando escrever uma ADR
+
+Quando a mudança:
+- adiciona ou troca uma **dependência** (pacote do pub, plugin) ou integração;
+- muda o **banco** além de uma tabela ou coluna rotineira (motor, estratégia de esquema, forma de guardar um tipo de dado);
+- mexe em **permissão do Android**, privacidade ou segurança;
+- muda a **publicação** ou a **CI**;
+- cria ou quebra um **padrão de código** que vale para o projeto todo.
+
+Não precisa: correção de bug, refatoração local, ajuste visual, tela que só segue os padrões já registrados.
+
+## Como escrever
+
+1. Copie [0000-modelo.md](0000-modelo.md) para `NNNN-titulo-em-kebab-case.md`, com o próximo número livre.
+2. Preencha contexto, alternativas, decisão e consequências: **as negativas são obrigatórias**.
+3. Adicione a linha no índice abaixo e inclua a ADR no mesmo PR da mudança.
+
+## Ciclo de vida
+
+| Status | Significado |
+|---|---|
+| Proposta | Em discussão (PR aberto). |
+| Aceita | Vale para o código atual. |
+| Substituída por NNNN | Trocada por outra. A antiga **não é apagada**: muda o status e aponta para a nova. |
+| Descontinuada | Deixou de valer sem substituta. |
+
+Uma ADR aceita só é editada para correções ou detalhes da mesma decisão. Se a decisão mudou, crie uma nova.
+
+## Índice
+
+| ADR | Título | Status |
+|---|---|---|
+| [0001](0001-registrar-decisoes-em-adrs.md) | Registrar decisões de arquitetura em ADRs | Aceita |
+| [0002](0002-app-flutter-so-android-sem-servidor.md) | App em Flutter, só para Android, sem servidor | Aceita |
+| [0003](0003-sqlite-no-aparelho-com-esquema-idempotente.md) | SQLite no aparelho, com esquema idempotente e sem migrations | Aceita |
+| [0004](0004-versao-na-publicacao-e-changelog-um-arquivo-por-pr.md) | Versão escolhida na publicação e changelog com um arquivo por PR | Aceita |
