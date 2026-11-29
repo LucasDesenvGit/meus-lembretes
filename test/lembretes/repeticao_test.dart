@@ -203,6 +203,75 @@ void main() {
       expect((await repo.buscar(l.id!))!.concluido, isFalse);
     });
 
+    group('desmarcar a vez feita (#38)', () {
+      late Lembrete remedio;
+      late Lembrete feita;
+      setUp(() async {
+        remedio = await repo.criar(
+          titulo: 'Tomar o remédio',
+          data: DateTime(2026, 11, 28),
+          hora: (horas: 8, minutos: 0),
+          repeticao: const TodoDia(),
+        );
+        await repo.concluir(remedio.id!);
+        feita = (await repo.concluidos()).single;
+      });
+
+      test('a vez feita aponta para o repetido', () {
+        expect(feita.origem, remedio.id);
+      });
+
+      test('traz o repetido de volta para o dia dela, e a cópia sai', () async {
+        expect(await repo.reabrir(feita.id!), remedio.id);
+        expect(await repo.buscar(remedio.id!), remedio);
+        expect(await repo.buscar(feita.id!), isNull);
+        expect(await repo.concluidos(), isEmpty);
+      });
+
+      test('sem o repetido, a própria vez feita reabre, solta', () async {
+        await repo.excluir(remedio.id!);
+        expect(await repo.reabrir(feita.id!), feita.id);
+        final reaberta = (await repo.buscar(feita.id!))!;
+        expect(reaberta.concluido, isFalse);
+        expect(reaberta.origem, isNull);
+      });
+
+      test(
+        'se o repetido deixou de repetir, a vez feita reabre, solta',
+        () async {
+          final semRepetir = (await repo.buscar(remedio.id!))!;
+          await repo.salvar(
+            Lembrete(
+              id: semRepetir.id,
+              titulo: semRepetir.titulo,
+              data: semRepetir.data,
+              hora: semRepetir.hora,
+              criadoEm: semRepetir.criadoEm,
+            ),
+          );
+          expect(await repo.reabrir(feita.id!), feita.id);
+          expect(
+            (await repo.buscar(remedio.id!))!.data,
+            DateTime(2026, 11, 29),
+            reason: 'não mexe no outro',
+          );
+        },
+      );
+
+      test('editar a vez feita não a solta do repetido', () async {
+        await repo.salvar(
+          Lembrete(
+            id: feita.id,
+            titulo: 'Remédio',
+            data: feita.data,
+            hora: feita.hora,
+            criadoEm: feita.criadoEm,
+          ),
+        );
+        expect((await repo.buscar(feita.id!))!.origem, remedio.id);
+      });
+    });
+
     test('a repetição vai e volta do banco e muda no salvar', () async {
       final l = await repo.criar(
         titulo: 'A',

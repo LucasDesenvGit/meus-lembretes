@@ -14,6 +14,8 @@ const colunasNovas = <ColunaNova>[
   (tabela: 'Lembrete', coluna: 'AdiadoPara', definicao: 'TEXT'),
   // #9: a repetição.
   (tabela: 'Lembrete', coluna: 'Repeticao', definicao: 'TEXT'),
+  // #38: a vez feita de um que se repete aponta para ele, para desmarcar.
+  (tabela: 'Lembrete', coluna: 'Origem', definicao: 'INTEGER'),
 ];
 
 /// Abre o banco e aplica o esquema, toda vez que o app abre (#5, ADR 0003).

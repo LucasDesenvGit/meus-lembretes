@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:meus_lembretes/app.dart';
+import 'package:meus_lembretes/lembretes/repeticao.dart';
 import 'package:meus_lembretes/lembretes/repositorio_lembretes.dart';
 import 'package:meus_lembretes/lembretes/tela_concluidos.dart';
 import 'package:meus_lembretes/lembretes/tela_hoje.dart';
@@ -129,14 +130,21 @@ void main() {
     expect(find.text('seg., 30 de nov.'), findsOneWidget);
 
     expect(
-      find.text('Tomar o remédio'),
-      findsNothing,
-      reason: 'feito fica nos Concluídos',
-    );
-    expect(
       find.text('Renovar a CNH'),
       findsNothing,
       reason: 'depois de 7 dias fica na Agenda',
+    );
+
+    // #38: o feito hoje fica no fim, riscado, com a hora em que foi feito.
+    await tester.scrollUntilVisible(find.text('feito às 09:00'), 200);
+    expect(find.bySemanticsLabel('Feitos hoje, 1'), findsOneWidget);
+    expect(find.byTooltip('Reabrir “Tomar o remédio”'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('FEITOS HOJE')).dy,
+      greaterThan(
+        tester.getTopLeft(find.text('Comprar lâmpadas para a sala')).dy,
+      ),
+      reason: 'depois do Sem data',
     );
   });
 
@@ -156,7 +164,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
-    expect(find.text('Ligar para o dentista'), findsNothing);
+    expect(find.byTooltip('Concluir “Ligar para o dentista”'), findsNothing);
     expect(find.text('Concluído: Ligar para o dentista'), findsOneWidget);
     expect(find.text('1 lembrete para hoje'), findsOneWidget);
     expect(find.bySemanticsLabel('2 de 3 feitos hoje'), findsOneWidget);
@@ -165,6 +173,113 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ligar para o dentista'), findsOneWidget);
     expect(find.text('2 lembretes para hoje'), findsOneWidget);
+  });
+
+  testWidgets('o feito vai riscado para os Feitos hoje, e o visto desmarca '
+      '(#38)', (tester) async {
+    await diaDoPrototipo();
+    await abrir(tester);
+
+    await tester.tap(find.byTooltip('Concluir “Ligar para o dentista”'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final reabrir = find.byTooltip('Reabrir “Ligar para o dentista”');
+    await tester.scrollUntilVisible(
+      reabrir,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.bySemanticsLabel('Feitos hoje, 2'), findsOneWidget);
+    expect(
+      tester.getTopLeft(reabrir).dy,
+      lessThan(
+        tester.getTopLeft(find.byTooltip('Reabrir “Tomar o remédio”')).dy,
+      ),
+      reason: 'o mais recente primeiro',
+    );
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing, reason: 'fecha sozinha');
+
+    await tester.tap(reabrir);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Voltou para os pendentes: Ligar para o dentista'),
+      findsOneWidget,
+    );
+    expect(find.bySemanticsLabel('Feitos hoje, 1'), findsOneWidget);
+    expect(
+      (await repo.pendentes()).map((l) => l.titulo),
+      contains('Ligar para o dentista'),
+    );
+  });
+
+  testWidgets('tocar de novo enquanto risca desiste de concluir (#38)', (
+    tester,
+  ) async {
+    await diaDoPrototipo();
+    await abrir(tester);
+
+    await tester.tap(find.byTooltip('Concluir “Ligar para o dentista”'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Reabrir “Ligar para o dentista”'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('Concluir “Ligar para o dentista”'), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+    expect((await repo.concluidos()).map((l) => l.titulo), ['Tomar o remédio']);
+  });
+
+  testWidgets('desmarcar o que se repete o traz de volta para hoje, sem '
+      'sobrar cópia (#38)', (tester) async {
+    final academia = await repo.criar(
+      titulo: 'Academia',
+      data: DateTime(2026, 11, 28),
+      hora: (horas: 7, minutos: 0),
+      repeticao: const TodoDia(),
+    );
+    await abrir(tester);
+
+    await tester.tap(find.byTooltip('Concluir “Academia”'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+    final reabrir = find.byTooltip('Reabrir “Academia”');
+    await tester.scrollUntilVisible(
+      reabrir,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(reabrir);
+    await tester.pumpAndSettle();
+
+    expect(await repo.pendentes(), [academia]);
+    expect(await repo.concluidos(), isEmpty);
+  });
+
+  testWidgets('nos Concluídos, a vez feita volta para o repetido, e o '
+      'Desfazer conclui de novo (#38)', (tester) async {
+    final academia = await repo.criar(
+      titulo: 'Academia',
+      data: DateTime(2026, 11, 28),
+      hora: (horas: 7, minutos: 0),
+      repeticao: const TodoDia(),
+    );
+    await repo.concluir(academia.id!);
+    await abrir(tester);
+
+    await tester.tap(find.text('Concluídos'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Reabrir “Academia”'));
+    await tester.pumpAndSettle();
+    expect(await repo.pendentes(), [academia]);
+
+    await tester.tap(find.text('Desfazer'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect((await repo.buscar(academia.id!))!.data, DateTime(2026, 11, 29));
+    expect(await repo.concluidos(), hasLength(1));
   });
 
   testWidgets('o círculo vazio já mostra o visto, na cor da borda (#39)', (
@@ -208,7 +323,7 @@ void main() {
       await tester.tap(find.byTooltip('Concluir “Ligar para o dentista”'));
       await tester.pump();
       await tester.pump();
-      expect(find.text('Ligar para o dentista'), findsNothing);
+      expect(find.byTooltip('Concluir “Ligar para o dentista”'), findsNothing);
     },
   );
 

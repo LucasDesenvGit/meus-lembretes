@@ -129,6 +129,20 @@ String textoFeito(DateTime concluidoEm, DateTime agora) {
   return 'feito ${rotuloDoDia(concluidoEm, agora)}, $hora';
 }
 
+/// O grupo Feitos hoje (#38): os [concluidos] hoje, na ordem em que vieram
+/// (do mais recente ao mais antigo). Ficam riscados no fim da tela Hoje, e o
+/// visto desmarca ali mesmo (Nielsen 3); no outro dia, o grupo some.
+List<Lembrete> feitosHoje(List<Lembrete> concluidos, DateTime agora) => [
+  for (final lembrete in concluidos)
+    if (lembrete.concluidoEm != null &&
+        diasEntre(agora, lembrete.concluidoEm!) == 0)
+      lembrete,
+];
+
+/// Na linha do grupo Feitos hoje: "feito às 08:05" (o dia já está no grupo).
+String textoFeitoAs(DateTime concluidoEm) =>
+    'feito às ${horaParaTexto((horas: concluidoEm.hour, minutos: concluidoEm.minute))}';
+
 /// "hoje", "ontem", "amanhã" ou "seg., 30 de nov." (com o ano, se não for o
 /// deste ano).
 String rotuloDoDia(DateTime dia, DateTime agora) {

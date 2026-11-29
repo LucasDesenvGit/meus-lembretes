@@ -13,10 +13,12 @@ import 'tela_concluidos.dart';
 
 /// A tela inicial (#7): o resumo do dia e os grupos Atrasados, Hoje,
 /// Próximos 7 dias e Sem data (Shneiderman: *overview first*). Concluir é um
-/// toque, com Desfazer na barra de aviso (Nielsen 3); os concluídos ficam a
-/// um toque, no botão do topo (*progressive disclosure*). Tocar no texto de
-/// um lembrete abre a edição (#6). As regras estão em `hoje.dart`; a tela se
-/// refaz sozinha quando o repositório avisa que algo mudou.
+/// toque; o feito vai riscado para o grupo Feitos hoje, no fim, e tocar de
+/// novo no visto desmarca (#38, Nielsen 3). A barra de aviso também tem o
+/// Desfazer. Os concluídos de outros dias ficam a um toque, no botão do topo
+/// (*progressive disclosure*). Tocar no texto de um lembrete abre a edição
+/// (#6). As regras estão em `hoje.dart`; a tela se refaz sozinha quando o
+/// repositório avisa que algo mudou.
 class TelaHoje extends StatefulWidget {
   const TelaHoje({
     super.key,
@@ -49,7 +51,8 @@ class _TelaHojeState extends State<TelaHoje> {
   /// O que já foi dito ao [TelaHoje.aoMudarVazio]; `null` antes do 1º carregamento.
   bool? _avisouVazia;
 
-  /// Os que acabaram de ser concluídos e ainda aparecem riscados.
+  /// Os que acabaram de ser tocados e aparecem riscados antes de ir para os
+  /// Feitos hoje. Tocar de novo nesse meio-tempo desiste de concluir.
   final _saindo = <int>{};
 
   /// Ao voltar para o app, a lista se refaz (o dia pode ter virado).
@@ -77,7 +80,9 @@ class _TelaHojeState extends State<TelaHoje> {
     setState(() {
       _pendentes = pendentes;
       _concluidos = concluidos;
-      _saindo.clear();
+      // Sai daqui só o que já foi concluído: o que ainda espera os 250 ms
+      // continua riscado.
+      _saindo.removeWhere((id) => !pendentes.any((l) => l.id == id));
     });
     if (_vazia != _avisouVazia) {
       _avisouVazia = _vazia;
@@ -86,30 +91,58 @@ class _TelaHojeState extends State<TelaHoje> {
   }
 
   /// Nada pendente e nada feito hoje.
-  bool get _vazia =>
-      _pendentes != null &&
-      _pendentes!.isEmpty &&
-      resumoDoDia(_pendentes!, _concluidos, widget.agora()).feitosHoje == 0;
+  bool get _vazia {
+    final pendentes = _pendentes;
+    if (pendentes == null || pendentes.isNotEmpty) return false;
+    final agora = widget.agora();
+    return resumoDoDia(pendentes, _concluidos, agora).feitosHoje == 0 &&
+        feitosHoje(_concluidos, agora).isEmpty;
+  }
 
   Future<void> _concluir(Lembrete lembrete) async {
     final id = lembrete.id!;
+    // Tocou de novo enquanto riscava: desiste, e nada foi gravado.
+    if (_saindo.contains(id)) {
+      setState(() => _saindo.remove(id));
+      return;
+    }
     final semAnimacao = MediaQuery.disableAnimationsOf(context);
     final mensageiro = ScaffoldMessenger.of(context);
     // Risca primeiro e só depois conclui: o aviso do repositório refaz a
-    // lista, e o lembrete sairia antes de a pessoa ver o risco.
+    // lista, e o lembrete mudaria de grupo antes de a pessoa ver o risco.
     setState(() => _saindo.add(id));
     if (!semAnimacao) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
+      if (!mounted || !_saindo.contains(id)) return;
     }
     final texto = textoAoConcluir(lembrete, widget.agora());
     final desfazer = await widget.lembretes.concluir(id);
+    // O que se repete continua pendente, na próxima vez: o risco sai no
+    // mesmo quadro em que a lista nova chega, sem piscar.
+    await _carregar();
+    if (mounted) setState(() => _saindo.remove(id));
+    // A barra fecha sozinha: o feito fica à mostra nos Feitos hoje, e o
+    // toque no visto também desfaz (#38).
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(texto),
+          persist: false,
           action: SnackBarAction(label: 'Desfazer', onPressed: desfazer),
         ),
+      );
+  }
+
+  /// O visto desmarcado nos Feitos hoje (#38): volta para o grupo dele, e a
+  /// barra diz para onde foi (Nielsen 1), sem Desfazer: o visto está ali.
+  Future<void> _reabrir(Lembrete lembrete) async {
+    final mensageiro = ScaffoldMessenger.of(context);
+    await widget.lembretes.reabrir(lembrete.id!);
+    mensageiro
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Voltou para os pendentes: ${lembrete.titulo}')),
       );
   }
 
@@ -213,6 +246,30 @@ class _TelaHojeState extends State<TelaHoje> {
                     feito: _saindo.contains(lembrete.id),
                     onAlternar: () => _concluir(lembrete),
                     onAbrir: () => _criarOuEditar(lembrete),
+                  ),
+              ],
+            ),
+          ],
+          // #38: o feito hoje fica à mostra, riscado, no fim; o visto
+          // desmarca (aprovado pelo autor: grupo no fim, aberto).
+          if (feitosHoje(_concluidos, agora) case final feitos
+              when feitos.isNotEmpty) ...[
+            TituloDeSecao(
+              'Feitos hoje',
+              cor: p.positivo,
+              fundoDaContagem: p.positivoSuave,
+              contagem: feitos.length,
+            ),
+            BlocoDeLinhas(
+              linhas: [
+                for (final lembrete in feitos)
+                  LinhaDeLembrete(
+                    key: ValueKey(lembrete.id),
+                    titulo: lembrete.titulo,
+                    quando: textoFeitoAs(lembrete.concluidoEm!),
+                    iconeQuando: Icons.task_alt_rounded,
+                    feito: true,
+                    onAlternar: () => _reabrir(lembrete),
                   ),
               ],
             ),

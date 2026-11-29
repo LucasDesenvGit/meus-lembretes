@@ -61,6 +61,7 @@ class RepositorioLembretes extends ChangeNotifier {
     if (id == null) throw ArgumentError('lembrete sem id: use criar');
     final linha = _paraLinha(lembrete)
       ..remove('ConcluidoEm')
+      ..remove('Origem')
       ..remove('CriadoEm');
     linha['Titulo'] = lembrete.titulo.trim();
     linha['Nota'] = _semVazio(lembrete.nota);
@@ -74,8 +75,8 @@ class RepositorioLembretes extends ChangeNotifier {
   }
 
   /// Marca como feito agora e devolve o Desfazer. O que se repete (#9) não
-  /// some: grava uma cópia feita (conta no dia e aparece nos Concluídos) e
-  /// vai para a próxima vez.
+  /// some: grava uma cópia feita, a vez feita, que aponta para ele (conta no
+  /// dia e aparece nos Concluídos), e vai para a próxima vez.
   Future<Future<void> Function()> concluir(int id) async {
     final antes = await buscar(id);
     if (antes == null) throw StateError('lembrete $id não existe');
@@ -96,6 +97,7 @@ class RepositorioLembretes extends ChangeNotifier {
         'ConcluidoEm': instanteParaTexto(agora),
         'AdiadoPara': null,
         'Repeticao': null,
+        'Origem': id,
       });
       await t.update(
         'Lembrete',
@@ -129,8 +131,35 @@ class RepositorioLembretes extends ChangeNotifier {
     'AdiadoPara': instanteParaTexto(_agoraSemFracao().add(quanto)),
   });
 
-  /// Volta a ficar pendente (o Desfazer do concluir).
-  Future<void> reabrir(int id) => _alterarUm(id, {'ConcluidoEm': null});
+  /// Volta a ficar pendente (o visto desmarcado, #38) e devolve o id do que
+  /// ficou pendente. A vez feita de um que se repete (#9) volta para ele: a
+  /// cópia sai e ele volta para o dia dela, se já tinha passado adiante. Sem
+  /// ele (excluído ou que deixou de repetir), a própria vez feita reabre.
+  Future<int> reabrir(int id) async {
+    final feito = await buscar(id);
+    if (feito == null) throw StateError('lembrete $id não existe');
+    final dele = feito.origem == null ? null : await buscar(feito.origem!);
+    if (dele == null ||
+        dele.concluido ||
+        dele.repeticao == null ||
+        feito.data == null) {
+      await _alterarUm(id, {'ConcluidoEm': null, 'Origem': null});
+      return id;
+    }
+    await _banco.transaction((t) async {
+      await t.delete('Lembrete', where: 'Id = ?', whereArgs: [id]);
+      if (dele.data!.isAfter(feito.data!)) {
+        await t.update(
+          'Lembrete',
+          {'Data': dataParaTexto(feito.data!), 'AdiadoPara': null},
+          where: 'Id = ?',
+          whereArgs: [dele.id],
+        );
+      }
+    });
+    notifyListeners();
+    return dele.id!;
+  }
 
   Future<Lembrete?> buscar(int id) async {
     final linhas = await _banco.query(
@@ -237,6 +266,7 @@ Map<String, Object?> _paraLinha(Lembrete l) => {
       : instanteParaTexto(l.concluidoEm!),
   'AdiadoPara': l.adiadoPara == null ? null : instanteParaTexto(l.adiadoPara!),
   'Repeticao': l.repeticao?.paraTexto(),
+  'Origem': l.origem,
   'CriadoEm': instanteParaTexto(l.criadoEm),
 };
 
@@ -257,6 +287,7 @@ Lembrete _deLinha(Map<String, Object?> linha) {
     adiadoPara: texto('AdiadoPara') == null
         ? null
         : textoParaInstante(texto('AdiadoPara')!),
+    origem: linha['Origem'] as int?,
     criadoEm: textoParaInstante(texto('CriadoEm')!),
   );
 }
