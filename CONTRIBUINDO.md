@@ -45,6 +45,33 @@ Só dependência real bloqueia ("de preferência antes" não). Ligar ao épico n
 
 **CHANGELOG:** um arquivo por PR em `changelog.d/<nome-da-branch>.md`, obrigatório em `feat` e `fix` (formato em [`changelog.d/LEIA-ME.md`](changelog.d/LEIA-ME.md)). O `CHANGELOG.md` é montado na publicação; não mexa nele.
 
+### Publicar uma versão ([ADR 0010](docs/adr/0010-apk-assinado-pela-ci-e-publicado-no-release.md))
+
+1. Escolha o número pelo tipo dos PRs desde a última versão (acima). Crie a branch `release/X.Y.Z` do `develop` e rode `scripts/publicar.sh X.Y.Z`. Ele:
+   - confere a branch, a árvore limpa e o número;
+   - junta o `changelog.d/` numa seção `## [X.Y.Z] — data` do `CHANGELOG.md` e apaga os arquivos;
+   - troca a `version:` do `pubspec.yaml`;
+   - faz o commit `chore: versão X.Y.Z`.
+
+   Revise o texto da seção antes do PR: entradas antigas podem ter ficado velhas (ex.: "as abas ainda vazias").
+2. PR de `release/X.Y.Z` para a `main` e merge.
+3. Tag na `main`: `git switch main; git pull; git tag vX.Y.Z; git push origin vX.Y.Z`.
+4. O workflow **Versão** faz o resto:
+   - gera os `.apk` assinados e confere o certificado e que não pedem `INTERNET`;
+   - publica o Release **"Meus Lembretes X.Y.Z"**, com os `.apk`, o `SHA256SUMS.txt`, as notas da seção do `CHANGELOG.md` (sem as linhas "Técnico") e o "Como instalar".
+
+   A tag tem de bater com a `version:` do `pubspec.yaml`, senão ele para.
+5. Traga a `main` de volta: PR de `main` para `develop` e merge.
+
+**Pré-versão "desenvolvimento":** cada merge no `develop` gera e publica o `.apk` assinado do commit, como pré-versão (`X.Y.Z-dev.N`). Serve para testar no celular antes de publicar. Ela é trocada a cada merge, e a versão de verdade instala por cima dela, porque a chave é a mesma.
+
+**A chave de assinatura** fica fora do repositório. A CI a lê de três segredos do repositório (*Settings › Secrets and variables › Actions*):
+- `ASSINATURA_JKS_BASE64`: o `.jks` em base64;
+- `ASSINATURA_SENHA`;
+- `ASSINATURA_ALIAS`.
+
+Sem eles, o workflow só avisa no `develop` e falha na tag: nunca publica um `.apk` com outra chave. **Perder a chave** impede atualizar o app instalado: seria preciso desinstalar e importar a cópia de segurança. Guarde a chave em dois lugares, fora do GitHub.
+
 ## Mensagens de commit
 
 [Conventional Commits](https://www.conventionalcommits.org/pt-br/), em português:
@@ -76,6 +103,8 @@ O workflow **CI** (`.github/workflows/ci.yml`) roda em todo PR e push, com a mes
 | **build** | junta os resultados; é o check obrigatório do `develop` e da `main` |
 
 O Gradle fica em cache pelo `cache: gradle` da `setup-java` ([ADR 0006](docs/adr/0006-cache-do-gradle-na-ci-pela-setup-java.md)). Falha estranha no Gradle depois de mexer nele? `gh cache delete --all` e rode de novo.
+
+O workflow **Versão** (`.github/workflows/versao.yml`) roda no push do `develop`, na tag `vX.Y.Z` e à mão: o `.apk` de release assinado, conferido e publicado (veja "Publicar uma versão").
 
 ## Testes
 

@@ -43,3 +43,4 @@ Uma ADR aceita só é editada para correções ou detalhes da mesma decisão. Se
 | [0007](0007-avisos-por-notificacao-local-com-alarme-exato.md) | Avisos por notificação local, com alarme exato e o flutter_local_notifications | Aceita |
 | [0008](0008-copia-de-seguranca-pelo-seletor-de-arquivos.md) | Cópia de segurança: o arquivo do banco, pelo seletor de arquivos do Android | Aceita |
 | [0009](0009-voz-pelo-reconhecimento-do-android-com-speech-to-text.md) | Lembrete falado: a voz pelo reconhecimento do Android, com o speech_to_text e só o microfone | Aceita |
+| [0010](0010-apk-assinado-pela-ci-e-publicado-no-release.md) | O .apk assinado pela CI, com a chave nos segredos, e publicado no Release | Aceita |
