@@ -65,7 +65,7 @@ Mudança só de CI vai num PR `ci:`, sem produto junto.
 
 ## O que a CI roda
 
-O workflow **CI** (`.github/workflows/ci.yml`, a partir da #4) roda em todo PR e push, com a mesma versão do Flutter de quem desenvolve:
+O workflow **CI** (`.github/workflows/ci.yml`) roda em todo PR e push, com a mesma versão do Flutter de quem desenvolve:
 
 | Passo | O que confere |
 |---|---|
@@ -97,4 +97,4 @@ O modelo do PR (`.github/pull_request_template.md`) traz a lista. Em resumo: tí
 
 ## Claude Code no projeto
 
-O `CLAUDE.md` traz as regras de toda sessão. As skills do projeto ficam em `.claude/skills/` (a `flutter-no-projeto` chega com a #4).
+O `CLAUDE.md` traz as regras de toda sessão. A skill `flutter-no-projeto` (`.claude/skills/`) é o roteiro de todo trabalho no app: tela, regra, banco e revisão.

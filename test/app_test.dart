@@ -1,0 +1,74 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:meus_lembretes/app.dart';
+
+/// Abre o app com o tema do celular em [brilho].
+Future<void> abrirApp(WidgetTester tester, Brightness brilho) async {
+  tester.platformDispatcher.platformBrightnessTestValue = brilho;
+  addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
+  await tester.pumpWidget(const MeusLembretesApp());
+}
+
+/// Toca na [aba] da barra de baixo (o título da tela tem o mesmo nome).
+Future<void> irPara(WidgetTester tester, String aba) async {
+  await tester.tap(
+    find.descendant(of: find.byType(NavigationBar), matching: find.text(aba)),
+  );
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  for (final brilho in Brightness.values) {
+    group('tema ${brilho == Brightness.dark ? 'escuro' : 'claro'}', () {
+      testWidgets('abre no Hoje e troca para a Agenda pela barra de baixo', (
+        tester,
+      ) async {
+        await abrirApp(tester, brilho);
+        expect(find.text('Nada para lembrar ainda'), findsOneWidget);
+
+        await irPara(tester, 'Agenda');
+        expect(find.text('O mês num relance'), findsOneWidget);
+        expect(find.text('Nada para lembrar ainda'), findsNothing);
+
+        await irPara(tester, 'Hoje');
+        expect(find.text('Nada para lembrar ainda'), findsOneWidget);
+      });
+
+      testWidgets('usa o tema do celular', (tester) async {
+        await abrirApp(tester, brilho);
+        final contexto = tester.element(find.byType(Inicio));
+        expect(Theme.of(contexto).brightness, brilho);
+      });
+
+      testWidgets('segue as diretrizes de acessibilidade do Android', (
+        tester,
+      ) async {
+        final semantica = tester.ensureSemantics();
+        await abrirApp(tester, brilho);
+        for (final aba in ['Hoje', 'Agenda']) {
+          await irPara(tester, aba);
+          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(textContrastGuideline));
+        }
+        semantica.dispose();
+      });
+
+      testWidgets(
+        'aguenta a fonte do sistema em 200% num celular pequeno (WCAG 1.4.4)',
+        (tester) async {
+          tester.view.physicalSize = const Size(320 * 3, 568 * 3);
+          tester.view.devicePixelRatio = 3;
+          addTearDown(tester.view.reset);
+          tester.platformDispatcher.textScaleFactorTestValue = 2;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+          await abrirApp(tester, brilho);
+          expect(tester.takeException(), isNull);
+          await irPara(tester, 'Agenda');
+          expect(tester.takeException(), isNull);
+        },
+      );
+    });
+  }
+}

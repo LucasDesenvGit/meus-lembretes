@@ -1,0 +1,7 @@
+# Regras do flutter_lints; a CI pede zero avisos (`flutter analyze`).
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
