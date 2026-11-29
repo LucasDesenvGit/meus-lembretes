@@ -64,5 +64,6 @@ Pasta principal nova ganha um README de 10 a 20 linhas, apontando para cá em ve
 | Abrir do zero até a lista aparecer | até 1 s | `adb shell am start -W` (o `TotalTime`) |
 | Memória com 500 lembretes | até 120 MB | `adb shell dumpsys meminfo` |
 | Aviso atrasado | até 1 min da hora marcada | conferido no celular, com o app fechado |
+| Ler uma frase falada (#19) | até 5 ms | o teste do corpus em `test/lembretes/leitor_de_frase_test.dart` (hoje, menos de 0,1 ms) |
 
 Mudança que mexe numa meta mede antes e depois no PR.
