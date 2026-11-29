@@ -47,6 +47,7 @@ flowchart TB
 | `lib/compartilhado/` | widgets padrão usados por mais de uma tela |
 | `test/` | os testes, com as mesmas pastas do `lib/` |
 | `banco/` | o esquema do SQLite (`01-estrutura.sql`), empacotado no app como asset |
+| `assets/` | o que vai dentro do app além do código: a fonte e a licença dela ([ADR 0005](adr/0005-fonte-plus-jakarta-sans-empacotada-no-app.md)) |
 | `android/` | a casca Android que o Flutter gera: manifesto, permissões, ícone |
 | `docs/` | esta documentação e as ADRs |
 | `changelog.d/` | uma entrada de changelog por PR |

@@ -2,6 +2,9 @@ import 'package:material_ui/material_ui.dart';
 
 import 'paleta.dart';
 
+/// A fonte do app, declarada no `pubspec.yaml` com os pesos de 400 a 800.
+const familiaDaFonte = 'Plus Jakarta Sans';
+
 /// O tema claro e o escuro, montados da [Paleta] (#4; docs/UI-UX.md).
 /// As cores vão uma a uma no [ColorScheme], sem `fromSeed`, para ficarem
 /// iguais às do financas-local.
@@ -40,6 +43,15 @@ ThemeData temaDoApp(Brightness brilho) {
   return ThemeData(
     colorScheme: cores,
     scaffoldBackgroundColor: p.fundo,
+    // Aprovada na #3 e empacotada no app (ADR 0005).
+    fontFamily: familiaDaFonte,
+    cardTheme: CardThemeData(
+      color: p.superficie,
+      elevation: 0,
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
     textTheme: TextTheme(
       headlineLarge: TextStyle(
         fontSize: 34,

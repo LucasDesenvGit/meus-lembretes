@@ -47,9 +47,17 @@ A partir das referências acima (seguir, salvo motivo registrado):
 - **Animação curta**, de 150 a 250 ms, e nenhuma quando `MediaQuery.disableAnimations` está ligado (WCAG 2.3.3).
 - **Tema claro e escuro** que segue o do sistema, com a paleta do financas-local (primária lilás `#6267DA` no claro, `#A3A6FF` no escuro) (Nielsen 4, entre os dois apps).
 
-## Visual: a decidir no protótipo
+### Visual aprovado no protótipo (#3, 29/11/2026)
 
-A fonte, o formato dos cartões, a cor de cada grupo (atrasado, hoje), o ícone do app e o jeito de cada tela saem do protótipo da [#3](https://github.com/LucasDesenvGit/meus-lembretes/issues/3). O que for aprovado entra em "Padrões já adotados", com a data.
+O autor aprovou o protótipo da [#3](https://github.com/LucasDesenvGit/meus-lembretes/issues/3) inteiro. O que não cita fonte acima é **julgamento próprio**, aprovado por ele:
+- **Fonte:** Plus Jakarta Sans, de 400 a 800, empacotada no app ([ADR 0005](adr/0005-fonte-plus-jakarta-sans-empacotada-no-app.md)). Título da aba em 34 px e peso 800; título de seção em maiúsculas, 13 px e peso 700, na cor suave.
+- **Barra de baixo:** Hoje, Agenda e Ajustes, com o indicador na primária suave (Material 3: de 3 a 5 destinos).
+- **Novo lembrete:** botão flutuante com o texto "Novo lembrete", não só o "+" (Nielsen 6), que abre uma folha que sobe de baixo. Nela: "O que lembrar?", "Nota (opcional)", atalhos de data (Hoje, Amanhã, Outra data, Sem data) e de hora (09:00, 18:00, Outra), "Repetir", e a frase "O celular avisa hoje às 10:30." antes de salvar (Nielsen 1).
+- **Hoje:** cartão de resumo no degradê da marca, com o anel de feitos sobre o total do dia; grupos Atrasados (cor negativa), Hoje (primária), Próximos 7 dias e Sem data (suave), cada um com a contagem, em blocos brancos de canto 16.
+- **Concluir:** círculo de 22 px dentro de um alvo de 48; concluído vira o círculo cheio na cor positiva, com o visto, e o título riscado.
+- **Agenda:** o mês num bloco, com até três pontos sob cada dia que tem lembrete (vermelho no atrasado) e o dia escolhido cheio na primária; embaixo, a lista do dia.
+- **Ícone do app:** o sino com o visto no degradê `#B9B6FF` → `#9FD2F6`, adaptável e com a versão monocromática.
+- **Tela de abertura** na cor do fundo do tema, sem o clarão branco no escuro.
 
 ## Ao propor ou revisar
 
