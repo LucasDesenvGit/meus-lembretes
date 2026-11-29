@@ -75,6 +75,8 @@ O workflow **CI** (`.github/workflows/ci.yml`) roda em todo PR e push, com a mes
 | `flutter build apk --debug` | o app compila para o Android |
 | **build** | junta os resultados; é o check obrigatório do `develop` e da `main` |
 
+O Gradle fica em cache pelo `cache: gradle` da `setup-java` ([ADR 0006](docs/adr/0006-cache-do-gradle-na-ci-pela-setup-java.md)). Falha estranha no Gradle depois de mexer nele? `gh cache delete --all` e rode de novo.
+
 ## Testes
 
 **Toda regra nasce com teste**, como na ADR 0051 do financas-local. Tudo roda com `flutter test`, no computador, sem celular nem emulador:
