@@ -1,0 +1,21 @@
+# Texto normalizado com LF no repositório.
+* text=auto eol=lf
+
+# Scripts do Windows precisam de CRLF (o Windows PowerShell 5.1 é sensível a isso).
+*.ps1  text eol=crlf
+*.cmd  text eol=crlf
+*.bat  text eol=crlf
+
+# Binários
+*.png  binary
+*.jpg  binary
+*.webp binary
+*.ico  binary
+*.ttf  binary
+*.otf  binary
+*.jar  binary
+*.zip  binary
+*.apk  binary
+
+# Diferenças mais legíveis
+*.md   diff=markdown
