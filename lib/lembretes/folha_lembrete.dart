@@ -36,7 +36,9 @@ class Excluir extends RespostaDaFolha {
 /// Desfazer em vez de modal de confirmação (Nielsen 3; aprovado na #3).
 /// Com os [avisos], salvar um lembrete que vai avisar oferece ligar as
 /// notificações, se ainda estiverem desligadas (#8). Um lembrete novo começa
-/// no [diaInicial] (o dia escolhido na Agenda, #10), ou hoje.
+/// no [diaInicial] (o dia escolhido na Agenda, #10), ou hoje, ou já
+/// preenchido com o [rascunho] (o que o app entendeu da frase falada, #24),
+/// com o [aviso] do que conferir.
 Future<void> criarOuEditar(
   BuildContext context, {
   required RepositorioLembretes lembretes,
@@ -44,6 +46,8 @@ Future<void> criarOuEditar(
   Avisos? avisos,
   Lembrete? existente,
   DateTime? diaInicial,
+  DadosDoLembrete? rascunho,
+  String? aviso,
 }) async {
   final mensageiro = ScaffoldMessenger.of(context);
   final resposta = await showModalBottomSheet<RespostaDaFolha>(
@@ -55,6 +59,8 @@ Future<void> criarOuEditar(
       existente: existente,
       agora: agora(),
       diaInicial: diaInicial,
+      rascunho: rascunho,
+      aviso: aviso,
     ),
   );
 
@@ -185,6 +191,8 @@ class FolhaDoLembrete extends StatefulWidget {
     this.existente,
     required this.agora,
     this.diaInicial,
+    this.rascunho,
+    this.aviso,
   });
 
   final Lembrete? existente;
@@ -193,22 +201,36 @@ class FolhaDoLembrete extends StatefulWidget {
   /// O dia de um lembrete novo; sem ele, hoje.
   final DateTime? diaInicial;
 
+  /// Um lembrete novo já preenchido (o que o app entendeu da frase falada).
+  final DadosDoLembrete? rascunho;
+
+  /// O que conferir, em cima do título ("Tem mais de uma data.").
+  final String? aviso;
+
   @override
   State<FolhaDoLembrete> createState() => _FolhaDoLembreteState();
 }
 
 class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
-  late final _titulo = TextEditingController(text: widget.existente?.titulo);
-  late final _nota = TextEditingController(text: widget.existente?.nota);
+  late final _titulo = TextEditingController(
+    text: widget.existente?.titulo ?? widget.rascunho?.titulo,
+  );
+  late final _nota = TextEditingController(
+    text: widget.existente?.nota ?? widget.rascunho?.nota,
+  );
   final _focoDoTitulo = FocusNode();
-  late DateTime? _data = widget.existente == null
-      ? _dia(widget.diaInicial ?? widget.agora)
-      : widget.existente!.data;
-  late HoraDoDia? _hora = widget.existente?.hora;
-  late TipoDeRepeticao _repetir = tipoDe(widget.existente?.repeticao);
+  late DateTime? _data = switch ((widget.existente, widget.rascunho)) {
+    (final existente?, _) => existente.data,
+    (_, final rascunho?) => rascunho.data,
+    _ => _dia(widget.diaInicial ?? widget.agora),
+  };
+  late HoraDoDia? _hora = widget.existente?.hora ?? widget.rascunho?.hora;
+  late final Repeticao? _repeticaoInicial =
+      widget.existente?.repeticao ?? widget.rascunho?.repeticao;
+  late TipoDeRepeticao _repetir = tipoDe(_repeticaoInicial);
 
   /// Os dias da toda semana (1 é segunda, 7 é domingo); vazio, o dia da data.
-  late Set<int> _diasDaSemana = switch (widget.existente?.repeticao) {
+  late Set<int> _diasDaSemana = switch (_repeticaoInicial) {
     TodaSemana(:final dias) => {...dias},
     _ => <int>{},
   };
@@ -339,6 +361,28 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
                 ),
               ],
             ),
+            if (widget.aviso case final aviso?) ...[
+              const SizedBox(height: 4),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 20,
+                    color: tema.colorScheme.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      aviso,
+                      style: tema.textTheme.bodyMedium?.copyWith(
+                        color: tema.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             TextField(
               controller: _titulo,

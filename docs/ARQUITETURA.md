@@ -43,7 +43,7 @@ flowchart TB
 | Pasta | O que tem |
 |---|---|
 | `lib/<assunto>/` | um assunto inteiro (ex.: `lembretes/`): modelo, repositório, regras e telas |
-| `lib/plataforma/` | o que é de todos: banco, notificações, tema |
+| `lib/plataforma/` | o que é de todos e fala com o Android: banco, notificações, tema, arquivos (cópia de segurança) e voz, cada plugin atrás de uma interface que o teste troca |
 | `lib/compartilhado/` | widgets padrão usados por mais de uma tela |
 | `test/` | os testes, com as mesmas pastas do `lib/` |
 | `banco/` | o esquema do SQLite (`01-estrutura.sql`), empacotado no app como asset |

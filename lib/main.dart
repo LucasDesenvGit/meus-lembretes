@@ -6,6 +6,7 @@ import 'lembretes/repositorio_lembretes.dart';
 import 'plataforma/banco/banco.dart';
 import 'plataforma/licencas.dart';
 import 'plataforma/notificacoes/avisos.dart';
+import 'plataforma/voz.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,5 +22,7 @@ Future<void> main() async {
   );
   manterAvisosEmDia(lembretes, avisos);
 
-  runApp(MeusLembretesApp(lembretes: lembretes, avisos: avisos));
+  runApp(
+    MeusLembretesApp(lembretes: lembretes, avisos: avisos, voz: VozDoCelular()),
+  );
 }
