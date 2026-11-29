@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'agenda/tela_agenda.dart';
 import 'ajustes/tela_ajustes.dart';
+import 'lembretes/folha_lembrete.dart';
 import 'lembretes/repositorio_lembretes.dart';
 import 'lembretes/tela_hoje.dart';
 import 'plataforma/tema/tema.dart';
@@ -50,16 +51,38 @@ class Inicio extends StatefulWidget {
 class _InicioState extends State<Inicio> {
   int _aba = 0;
 
+  /// Começa escondendo o botão flutuante; a tela Hoje diz se tem lembrete.
+  bool _hojeVazia = true;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
         child: switch (_aba) {
-          0 => TelaHoje(lembretes: widget.lembretes, agora: widget.agora),
+          0 => TelaHoje(
+            lembretes: widget.lembretes,
+            agora: widget.agora,
+            aoMudarVazio: (vazia) => setState(() => _hojeVazia = vazia),
+          ),
           1 => const TelaAgenda(),
           _ => const TelaAjustes(),
         },
       ),
+      // "Novo lembrete" com o texto, não só o "+" (Nielsen 6; aprovado na #3).
+      floatingActionButton: _aba == 0 && !_hojeVazia
+          ? FloatingActionButton.extended(
+              onPressed: () => criarOuEditar(
+                context,
+                lembretes: widget.lembretes,
+                agora: widget.agora,
+              ),
+              icon: const Icon(Icons.add_rounded),
+              label: const Text(
+                'Novo lembrete',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+              ),
+            )
+          : null,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _aba,
         onDestinationSelected: (aba) => setState(() => _aba = aba),

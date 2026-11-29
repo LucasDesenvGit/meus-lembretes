@@ -28,7 +28,8 @@ class BlocoDeLinhas extends StatelessWidget {
 /// Um lembrete numa lista (#7): o círculo de concluir, com alvo de toque de
 /// 48 dp e o nome dito ao leitor de tela (WCAG 2.5.8 e 1.1.1), o título e,
 /// embaixo, quando é e o começo da nota. Só mostra: quem decide o que o toque
-/// faz é a tela, por [onAlternar].
+/// faz é a tela, por [onAlternar] (o círculo) e [onAbrir] (o texto, que abre
+/// a edição, #6).
 class LinhaDeLembrete extends StatelessWidget {
   const LinhaDeLembrete({
     super.key,
@@ -39,6 +40,7 @@ class LinhaDeLembrete extends StatelessWidget {
     this.atrasado = false,
     this.feito = false,
     required this.onAlternar,
+    this.onAbrir,
   });
 
   final String titulo;
@@ -52,6 +54,30 @@ class LinhaDeLembrete extends StatelessWidget {
   /// Círculo cheio com o visto e o título riscado.
   final bool feito;
   final VoidCallback onAlternar;
+  final VoidCallback? onAbrir;
+
+  /// O texto vira um alvo de toque de 48 dp que abre a edição; o leitor de
+  /// tela diz "editar" ao tocar (WCAG 2.5.8 e 4.1.2).
+  Widget _abrivel(Widget texto) {
+    if (onAbrir == null) return texto;
+    return Semantics(
+      onTapHint: 'editar',
+      child: InkWell(
+        onTap: onAbrir,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+              child: texto,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -93,42 +119,46 @@ class LinhaDeLembrete extends StatelessWidget {
             ),
             const SizedBox(width: 4),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    titulo,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: feito ? p.textoSuave : p.textoForte,
-                      decoration: feito ? TextDecoration.lineThrough : null,
+              child: _abrivel(
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      titulo,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: feito ? p.textoSuave : p.textoForte,
+                        decoration: feito ? TextDecoration.lineThrough : null,
+                      ),
                     ),
-                  ),
-                  if (quando != null || nota != null) ...[
-                    const SizedBox(height: 3),
-                    Wrap(
-                      spacing: 10,
-                      runSpacing: 2,
-                      children: [
-                        if (quando != null)
-                          _Detalhe(
-                            icone: iconeQuando,
-                            texto: quando!,
-                            cor: atrasado && !feito ? p.negativo : p.textoSuave,
-                            forte: atrasado && !feito,
-                          ),
-                        if (nota != null)
-                          _Detalhe(
-                            icone: Icons.notes_rounded,
-                            texto: nota!,
-                            cor: p.textoSuave,
-                          ),
-                      ],
-                    ),
+                    if (quando != null || nota != null) ...[
+                      const SizedBox(height: 3),
+                      Wrap(
+                        spacing: 10,
+                        runSpacing: 2,
+                        children: [
+                          if (quando != null)
+                            _Detalhe(
+                              icone: iconeQuando,
+                              texto: quando!,
+                              cor: atrasado && !feito
+                                  ? p.negativo
+                                  : p.textoSuave,
+                              forte: atrasado && !feito,
+                            ),
+                          if (nota != null)
+                            _Detalhe(
+                              icone: Icons.notes_rounded,
+                              texto: nota!,
+                              cor: p.textoSuave,
+                            ),
+                        ],
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ],
