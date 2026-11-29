@@ -92,7 +92,11 @@ class _InicioState extends State<Inicio> {
             avisos: widget.avisos,
             aoEscolherDia: (dia) => _diaDaAgenda = dia,
           ),
-          _ => TelaAjustes(avisos: widget.avisos),
+          _ => TelaAjustes(
+            avisos: widget.avisos,
+            lembretes: widget.lembretes,
+            agora: widget.agora,
+          ),
         },
       ),
       // "Novo lembrete" com o texto, não só o "+" (Nielsen 6; aprovado na #3).

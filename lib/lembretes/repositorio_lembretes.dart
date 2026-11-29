@@ -164,6 +164,29 @@ class RepositorioLembretes extends ChangeNotifier {
     return linhas.map(_deLinha).toList();
   }
 
+  /// Todos os lembretes, pela ordem em que foram criados (a cópia, #12).
+  Future<List<Lembrete>> todos() async =>
+      (await _banco.query('Lembrete', orderBy: 'Id')).map(_deLinha).toList();
+
+  /// O banco por trás do repositório, para a cópia de segurança (#12).
+  Database get banco => _banco;
+
+  /// Troca todos os lembretes pelos de uma cópia, com os mesmos ids, numa
+  /// transação só (#12). Os ids deste celular não voltam a ser usados: o
+  /// AUTOINCREMENT guarda o maior que já existiu.
+  Future<void> substituirTudo(List<Lembrete> lembretes) async {
+    await _banco.transaction((t) async {
+      await t.delete('Lembrete');
+      for (final lembrete in lembretes) {
+        await t.insert('Lembrete', {
+          'Id': lembrete.id,
+          ..._paraLinha(lembrete),
+        });
+      }
+    });
+    notifyListeners();
+  }
+
   /// Os concluídos, do mais recente ao mais antigo.
   Future<List<Lembrete>> concluidos({int limite = 200}) async {
     final linhas = await _banco.query(

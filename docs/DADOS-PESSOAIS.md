@@ -17,7 +17,7 @@ Outros apps não leem o armazenamento privado. Quem tem o celular desbloqueado v
 **Nada.** Sem servidor, sem conta, sem análise de uso e sem anúncio.
 - A versão de release **não tem a permissão `INTERNET`** (só a de desenvolvimento, que o Flutter usa para o *hot reload*).
 - O **backup automático do Android fica desligado** (`android:allowBackup="false"`): o banco não vai sozinho para o Google Drive ([ADR 0003](adr/0003-sqlite-no-aparelho-com-esquema-idempotente.md)).
-- A cópia de segurança, quando chegar ([#12](https://github.com/LucasDesenvGit/meus-lembretes/issues/12)), só sai quando a pessoa pede, para onde ela escolher.
+- A **cópia de segurança** (Ajustes, [ADR 0008](adr/0008-copia-de-seguranca-pelo-seletor-de-arquivos.md)) só sai quando a pessoa pede, para onde ela escolher no seletor do Android. É o arquivo do banco inteiro, **sem criptografia**: quem tiver o arquivo lê todos os lembretes. Para importar, o app copia o arquivo para `importacao.db`, na pasta privada dele, lê e apaga.
 
 ## Permissões do Android
 

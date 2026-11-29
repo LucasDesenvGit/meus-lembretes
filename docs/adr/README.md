@@ -41,3 +41,4 @@ Uma ADR aceita só é editada para correções ou detalhes da mesma decisão. Se
 | [0005](0005-fonte-plus-jakarta-sans-empacotada-no-app.md) | Fonte Plus Jakarta Sans empacotada no app | Aceita |
 | [0006](0006-cache-do-gradle-na-ci-pela-setup-java.md) | Cache do Gradle na CI pela setup-java, sem a setup-gradle | Aceita |
 | [0007](0007-avisos-por-notificacao-local-com-alarme-exato.md) | Avisos por notificação local, com alarme exato e o flutter_local_notifications | Aceita |
+| [0008](0008-copia-de-seguranca-pelo-seletor-de-arquivos.md) | Cópia de segurança: o arquivo do banco, pelo seletor de arquivos do Android | Aceita |
