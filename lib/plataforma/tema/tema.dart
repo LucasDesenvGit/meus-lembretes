@@ -35,6 +35,12 @@ ThemeData temaDoApp(Brightness brilho) {
     surfaceTint: Colors.transparent,
     outline: p.borda,
     outlineVariant: p.linha,
+    // A barra de aviso (Desfazer) usa as cores invertidas do tema.
+    inverseSurface: p.textoForte,
+    onInverseSurface: p.superficie,
+    inversePrimary: brilho == Brightness.dark
+        ? Paleta.claro.primariaForte
+        : Paleta.escuro.primaria,
   );
 
   bool escolhido(Set<WidgetState> estados) =>
@@ -42,7 +48,14 @@ ThemeData temaDoApp(Brightness brilho) {
 
   return ThemeData(
     colorScheme: cores,
+    extensions: [p],
     scaffoldBackgroundColor: p.fundo,
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.fundo,
+      foregroundColor: p.textoForte,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
     // Aprovada na #3 e empacotada no app (ADR 0005).
     fontFamily: familiaDaFonte,
     cardTheme: CardThemeData(
@@ -51,6 +64,39 @@ ThemeData temaDoApp(Brightness brilho) {
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    ),
+    // O "Novo lembrete" do protótipo: primária, canto 18 (#6).
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: p.primaria,
+      foregroundColor: p.primariaTexto,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.superficie,
+      surfaceTintColor: Colors.transparent,
+      dragHandleColor: p.borda,
+    ),
+    // Borda dos campos e dos atalhos com 3:1 sobre o fundo (WCAG 1.4.11).
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.borda),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.borda),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.primaria, width: 2),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      side: WidgetStateBorderSide.resolveWith(
+        (estados) =>
+            BorderSide(color: escolhido(estados) ? p.primariaSuave : p.borda),
+      ),
     ),
     textTheme: TextTheme(
       headlineLarge: TextStyle(

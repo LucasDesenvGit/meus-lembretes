@@ -6,7 +6,7 @@ O que o app guarda, onde, e o que sai do celular. Tabela ou coluna com dado pess
 
 | Dado | Onde | Por quê |
 |---|---|---|
-| Título, nota, data, hora e repetição de cada lembrete | SQLite no armazenamento privado do app (`/data/data/<pacote>/databases/`) | é o próprio lembrete |
+| Título, nota, data, hora, quando foi criado e quando foi feito, de cada lembrete | o arquivo `meus_lembretes.db`, SQLite no armazenamento privado do app (`/data/data/<pacote>/databases/`), tabela `Lembrete` (#5) | é o próprio lembrete |
 | Avisos agendados (título do lembrete e a hora) | o agendador de alarmes e as notificações do Android | para avisar na hora, com o app fechado |
 
 Outros apps não leem o armazenamento privado. Quem tem o celular desbloqueado vê os lembretes, como em qualquer app.

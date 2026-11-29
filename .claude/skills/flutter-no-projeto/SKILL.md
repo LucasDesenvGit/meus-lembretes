@@ -23,7 +23,7 @@ Você escreve e revisa o app, que é inteiro em Flutter (ADR 0002). **Cada regra
 3. **Visual novo:** confira se o protótipo da #3 já respondeu. Se não, pergunte ao autor antes, com opções numeradas.
 4. **Onde fica:** `lib/<assunto>/` (modelo, `repositorio_<assunto>.dart`, regras em funções puras, telas); o que é de todos em `lib/plataforma/` ou `lib/compartilhado/` (só com um segundo uso real).
 5. **Regra em função pura**, que recebe o "agora" como parâmetro (nunca `DateTime.now()` dentro dela), com teste em tabela.
-6. **Banco:** `banco/01-estrutura.sql` e a lista `adicionarColunaSeAusente`; consulta só com `?`; teste no SQLite real.
+6. **Banco:** `banco/01-estrutura.sql` e a lista `colunasNovas` (`lib/plataforma/banco/banco.dart`); consulta só com `?`; teste no SQLite real.
 7. **Tela:** `testWidgets` do comportamento, `meetsGuideline` (alvo de toque, nome, contraste) e fonte em 200% sem cortar texto (veja `test/app_test.dart`).
 8. **Docs no mesmo PR:** `docs/DADOS-PESSOAIS.md` (dado ou permissão nova), `docs/BANCO-DE-DADOS.md` (tabela) e o `changelog.d/` em `feat` e `fix`.
 
@@ -32,7 +32,7 @@ Você escreve e revisa o app, que é inteiro em Flutter (ADR 0002). **Cada regra
 - Nomes em português, no guia do Dart: `TelaHoje`, `RepositorioLembretes`, `proximaOcorrencia`, arquivos em `snake_case`.
 - `import 'package:material_ui/material_ui.dart';`: no Flutter 3.50 o Material saiu para um pacote próprio (o `package:flutter/material.dart` não é usado aqui).
 - Widget de apresentação sem estado recebe dados e callbacks; a tela guarda o estado com `setState`, `ChangeNotifier` ou `ValueNotifier`.
-- Cor só do tema (`Theme.of(context).colorScheme`), nunca `Color(0x...)` na tela: a paleta mora em `lib/plataforma/tema/paleta.dart`.
+- Cor só do tema, nunca `Color(0x...)` na tela: `Theme.of(context).colorScheme` ou, para o que ele não tem (degradê do resumo, verde de feito), `context.paleta`; a paleta mora em `lib/plataforma/tema/paleta.dart`.
 - Comentário da classe com a issue, a ADR e o princípio de UI/UX (`/// #7: grupos por dia (Shneiderman: overview first).`).
 
 ## Antes de dizer que terminou

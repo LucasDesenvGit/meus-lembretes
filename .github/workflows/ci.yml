@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # O Gradle e os plugins do Android em cache, com a chave pelos arquivos do
       # Gradle (#25, ADR 0006: não a setup-gradle, cujo cache padrão é proprietário).
