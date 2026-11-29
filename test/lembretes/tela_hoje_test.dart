@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:meus_lembretes/app.dart';
 import 'package:meus_lembretes/lembretes/repositorio_lembretes.dart';
 import 'package:meus_lembretes/lembretes/tela_concluidos.dart';
+import 'package:meus_lembretes/lembretes/tela_hoje.dart';
+import 'package:meus_lembretes/plataforma/tema/paleta.dart';
 
 import '../apoio/banco_de_teste.dart';
 
@@ -163,6 +165,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Ligar para o dentista'), findsOneWidget);
     expect(find.text('2 lembretes para hoje'), findsOneWidget);
+  });
+
+  testWidgets('o círculo vazio já mostra o visto, na cor da borda (#39)', (
+    tester,
+  ) async {
+    await diaDoPrototipo();
+    await abrir(tester);
+    Icon vistoDe(String tooltip) => tester.widget<Icon>(
+      find.descendant(
+        of: find.byTooltip(tooltip),
+        matching: find.byIcon(Icons.check_rounded),
+      ),
+    );
+    final p = tester.element(find.byType(TelaHoje)).paleta;
+
+    expect(vistoDe('Concluir “Ligar para o dentista”').color, p.borda);
+    expect(
+      vistoDe('Concluir “Pagar a conta de luz”').color,
+      p.negativo,
+      reason: 'atrasado',
+    );
+
+    await tester.tap(find.byTooltip('Concluir “Ligar para o dentista”'));
+    await tester.pump();
+    expect(vistoDe('Reabrir “Ligar para o dentista”').color, p.positivoTexto);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
   });
 
   testWidgets(
