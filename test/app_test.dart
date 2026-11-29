@@ -94,4 +94,72 @@ void main() {
       );
     });
   }
+
+  group('as abas ficam vivas (#37)', () {
+    /// Toca na [aba] e mostra um quadro só: o que aparece sem esperar o banco.
+    Future<void> tocarSemEsperar(WidgetTester tester, String aba) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byType(NavigationBar),
+          matching: find.text(aba),
+        ),
+      );
+      await tester.pump();
+    }
+
+    testWidgets('voltar para o Hoje mostra os lembretes na hora, sem '
+        'piscar vazio', (tester) async {
+      await repo.criar(titulo: 'Pagar a luz', data: DateTime(2026, 11, 28));
+      await abrirApp(tester, Brightness.light);
+      for (final aba in ['Agenda', 'Ajustes']) {
+        await irPara(tester, aba);
+        await tocarSemEsperar(tester, 'Hoje');
+        expect(
+          find.text('Pagar a luz'),
+          findsOneWidget,
+          reason: 'voltando de $aba',
+        );
+      }
+    });
+
+    testWidgets('o que muda com o Hoje escondido já aparece ao voltar', (
+      tester,
+    ) async {
+      await repo.criar(titulo: 'Pagar a luz', data: DateTime(2026, 11, 28));
+      await abrirApp(tester, Brightness.light);
+      await irPara(tester, 'Agenda');
+      await repo.criar(titulo: 'Ligar para o dentista');
+      await tester.pumpAndSettle();
+      await tocarSemEsperar(tester, 'Hoje');
+      expect(find.text('Pagar a luz'), findsOneWidget);
+      expect(find.text('Ligar para o dentista'), findsOneWidget);
+    });
+
+    testWidgets('a Agenda volta no dia que estava escolhido', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await abrirApp(tester, Brightness.light);
+      await irPara(tester, 'Agenda');
+      await tester.tap(find.bySemanticsLabel(RegExp(r'^30 de novembro')));
+      await tester.pumpAndSettle();
+      final titulo = find.text('segunda-feira, 30 de novembro');
+      expect(titulo, findsOneWidget);
+      await irPara(tester, 'Hoje');
+      await tocarSemEsperar(tester, 'Agenda');
+      expect(titulo, findsOneWidget);
+      semantica.dispose();
+    });
+
+    testWidgets('a aba escondida não aparece para o leitor de tela', (
+      tester,
+    ) async {
+      final semantica = tester.ensureSemantics();
+      await abrirApp(tester, Brightness.light);
+      expect(find.semantics.byLabel(RegExp('Nada para lembrar')), findsOne);
+      expect(find.semantics.byLabel(RegExp('Tudo fica neste')), findsNothing);
+      await irPara(tester, 'Ajustes');
+      expect(find.semantics.byLabel(RegExp('Nada para lembrar')), findsNothing);
+      expect(find.semantics.byLabel(RegExp('Tudo fica neste')), findsOne);
+      semantica.dispose();
+    });
+  });
 }
