@@ -5,6 +5,7 @@ import '../lembretes/folha_lembrete.dart';
 import '../lembretes/hoje.dart';
 import '../lembretes/lembrete.dart';
 import '../lembretes/lista.dart';
+import '../lembretes/repeticao.dart';
 import '../lembretes/repositorio_lembretes.dart';
 import '../plataforma/notificacoes/avisos.dart';
 import '../plataforma/tema/paleta.dart';
@@ -104,23 +105,20 @@ class _TelaAgendaState extends State<TelaAgenda> {
     final id = lembrete.id!;
     final mensageiro = ScaffoldMessenger.of(context);
     final concluir = !lembrete.concluido;
-    await (concluir
-        ? widget.lembretes.concluir(id)
-        : widget.lembretes.reabrir(id));
+    final texto = concluir
+        ? textoAoConcluir(lembrete, widget.agora())
+        : 'Voltou para os pendentes: ${lembrete.titulo}';
+    final desfazer = concluir ? await widget.lembretes.concluir(id) : null;
+    if (!concluir) await widget.lembretes.reabrir(id);
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(
-            concluir
-                ? 'Concluído: ${lembrete.titulo}'
-                : 'Voltou para os pendentes: ${lembrete.titulo}',
-          ),
+          content: Text(texto),
           action: SnackBarAction(
             label: 'Desfazer',
-            onPressed: () => concluir
-                ? widget.lembretes.reabrir(id)
-                : widget.lembretes.concluir(id),
+            onPressed: () =>
+                desfazer != null ? desfazer() : widget.lembretes.concluir(id),
           ),
         ),
       );
@@ -271,6 +269,9 @@ class _TelaAgendaState extends State<TelaAgenda> {
                         ? Icons.event_outlined
                         : Icons.schedule_rounded,
                     nota: lembrete.nota?.split('\n').first,
+                    repeticao: lembrete.repeticao == null
+                        ? null
+                        : textoDaRepeticao(lembrete.repeticao!),
                     atrasado: estaAtrasado(lembrete, agora),
                     feito: lembrete.concluido,
                     onAlternar: () => _alternar(lembrete),

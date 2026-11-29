@@ -37,6 +37,7 @@ class LinhaDeLembrete extends StatelessWidget {
     this.quando,
     this.iconeQuando = Icons.schedule_rounded,
     this.nota,
+    this.repeticao,
     this.atrasado = false,
     this.feito = false,
     required this.onAlternar,
@@ -47,6 +48,9 @@ class LinhaDeLembrete extends StatelessWidget {
   final String? quando;
   final IconData iconeQuando;
   final String? nota;
+
+  /// Como se repete, já em texto ("todo dia"), ou `null`.
+  final String? repeticao;
 
   /// Pinta o círculo e o "quando" na cor de alerta.
   final bool atrasado;
@@ -133,7 +137,9 @@ class LinhaDeLembrete extends StatelessWidget {
                         decoration: feito ? TextDecoration.lineThrough : null,
                       ),
                     ),
-                    if (quando != null || nota != null) ...[
+                    if (quando != null ||
+                        nota != null ||
+                        repeticao != null) ...[
                       const SizedBox(height: 3),
                       Wrap(
                         spacing: 10,
@@ -147,6 +153,12 @@ class LinhaDeLembrete extends StatelessWidget {
                                   ? p.negativo
                                   : p.textoSuave,
                               forte: atrasado && !feito,
+                            ),
+                          if (repeticao != null)
+                            _Detalhe(
+                              icone: Icons.repeat_rounded,
+                              texto: repeticao!,
+                              cor: p.textoSuave,
                             ),
                           if (nota != null)
                             _Detalhe(

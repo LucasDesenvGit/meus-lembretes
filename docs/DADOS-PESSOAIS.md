@@ -6,7 +6,7 @@ O que o app guarda, onde, e o que sai do celular. Tabela ou coluna com dado pess
 
 | Dado | Onde | Por quê |
 |---|---|---|
-| Título, nota, data, hora, quando foi criado, quando foi feito e para quando foi adiado, de cada lembrete | o arquivo `meus_lembretes.db`, SQLite no armazenamento privado do app (`/data/data/<pacote>/databases/`), tabela `Lembrete` (#5) | é o próprio lembrete |
+| Título, nota, data, hora, quando foi criado, quando foi feito, para quando foi adiado e como se repete, de cada lembrete | o arquivo `meus_lembretes.db`, SQLite no armazenamento privado do app (`/data/data/<pacote>/databases/`), tabela `Lembrete` (#5) | é o próprio lembrete |
 | Avisos agendados (título, a 1ª linha da nota e a hora) | o agendador de alarmes do Android e as preferências privadas do app, onde o `flutter_local_notifications` os guarda para reagendar depois de reiniciar ([ADR 0007](adr/0007-avisos-por-notificacao-local-com-alarme-exato.md)) | para avisar na hora, com o app fechado |
 | Se o app já ofereceu ligar as notificações | só na memória, até fechar o app | para não perguntar a cada lembrete salvo |
 

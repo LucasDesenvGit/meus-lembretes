@@ -1,3 +1,5 @@
+import 'repeticao.dart';
+
 /// A hora de um lembrete, no relógio de parede (de 00:00 a 23:59).
 typedef HoraDoDia = ({int horas, int minutos});
 
@@ -12,6 +14,7 @@ class Lembrete {
     this.hora,
     this.concluidoEm,
     this.adiadoPara,
+    this.repeticao,
     required this.criadoEm,
   }) {
     if (titulo.trim().isEmpty) {
@@ -20,6 +23,9 @@ class Lembrete {
         'titulo',
         'o título não pode ficar vazio',
       );
+    }
+    if (repeticao != null && data == null) {
+      throw ArgumentError.value(repeticao, 'repeticao', 'repetição sem data');
     }
     if (hora != null && data == null) {
       throw ArgumentError.value(hora, 'hora', 'hora sem data');
@@ -42,6 +48,9 @@ class Lembrete {
 
   /// Para quando o aviso foi adiado na notificação (#8); `null` é na hora marcada.
   final DateTime? adiadoPara;
+
+  /// Como se repete (#9); `null` é "não repete".
+  final Repeticao? repeticao;
   final DateTime criadoEm;
 
   bool get concluido => concluidoEm != null;
@@ -56,6 +65,7 @@ class Lembrete {
       other.hora == hora &&
       other.concluidoEm == concluidoEm &&
       other.adiadoPara == adiadoPara &&
+      other.repeticao == repeticao &&
       other.criadoEm == criadoEm;
 
   @override
@@ -67,6 +77,7 @@ class Lembrete {
     hora,
     concluidoEm,
     adiadoPara,
+    repeticao,
     criadoEm,
   );
 

@@ -5,6 +5,7 @@ import '../plataforma/tema/paleta.dart';
 import 'hoje.dart';
 import 'lembrete.dart';
 import 'plano_de_avisos.dart';
+import 'repeticao.dart';
 import 'repositorio_lembretes.dart';
 
 /// O que a pessoa preencheu na folha.
@@ -13,6 +14,7 @@ typedef DadosDoLembrete = ({
   String? nota,
   DateTime? data,
   HoraDoDia? hora,
+  Repeticao? repeticao,
 });
 
 /// O que a folha devolve: salvar o que foi preenchido ou excluir.
@@ -78,6 +80,7 @@ Future<void> criarOuEditar(
         nota: dados.nota,
         data: dados.data,
         hora: dados.hora,
+        repeticao: dados.repeticao,
       );
       avisar(
         'Criado para ${textoDoAgendamento(novo.data, novo.hora, agora())}',
@@ -93,6 +96,7 @@ Future<void> criarOuEditar(
           nota: dados.nota,
           data: dados.data,
           hora: dados.hora,
+          repeticao: dados.repeticao,
           concluidoEm: existente.concluidoEm,
           criadoEm: existente.criadoEm,
         ),
@@ -201,6 +205,13 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
       ? _dia(widget.diaInicial ?? widget.agora)
       : widget.existente!.data;
   late HoraDoDia? _hora = widget.existente?.hora;
+  late TipoDeRepeticao _repetir = tipoDe(widget.existente?.repeticao);
+
+  /// Os dias da toda semana (1 é segunda, 7 é domingo); vazio, o dia da data.
+  late Set<int> _diasDaSemana = switch (widget.existente?.repeticao) {
+    TodaSemana(:final dias) => {...dias},
+    _ => <int>{},
+  };
   String? _erroDoTitulo;
 
   static DateTime _dia(DateTime d) => DateTime(d.year, d.month, d.day);
@@ -216,9 +227,16 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
     super.dispose();
   }
 
+  Repeticao? get _repeticao => _data == null
+      ? null
+      : repeticaoPara(_repetir, _data!, diasDaSemana: _diasDaSemana);
+
   void _escolherData(DateTime? data) => setState(() {
     _data = data;
-    if (data == null) _hora = null;
+    if (data == null) {
+      _hora = null;
+      _repetir = TipoDeRepeticao.nao;
+    }
   });
 
   Future<void> _outraData() async {
@@ -262,6 +280,7 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
         nota: nota.isEmpty ? null : nota,
         data: _data,
         hora: _data == null ? null : _hora,
+        repeticao: _repeticao,
       )),
     );
   }
@@ -406,6 +425,58 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
                   ),
                 ],
               ),
+              const SizedBox(height: 14),
+              Text('Repetir', style: rotulo),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  for (final (tipo, nome) in const [
+                    (TipoDeRepeticao.nao, 'Não repete'),
+                    (TipoDeRepeticao.dia, 'Todo dia'),
+                    (TipoDeRepeticao.semana, 'Toda semana'),
+                    (TipoDeRepeticao.mes, 'Todo mês'),
+                    (TipoDeRepeticao.ano, 'Todo ano'),
+                  ])
+                    ChoiceChip(
+                      label: Text(nome),
+                      selected: _repetir == tipo,
+                      onSelected: (_) => setState(() => _repetir = tipo),
+                    ),
+                ],
+              ),
+              if (_repetir == TipoDeRepeticao.semana) ...[
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 6,
+                  runSpacing: 4,
+                  children: [
+                    // A semana começa no domingo, como na Agenda.
+                    for (final dia in const [7, 1, 2, 3, 4, 5, 6])
+                      FilterChip(
+                        label: Text(
+                          semanaCurta[dia - 1],
+                          semanticsLabel: nomesDaSemana[dia - 1],
+                        ),
+                        showCheckmark: false,
+                        selected:
+                            (_diasDaSemana.isEmpty
+                                    ? {data.weekday}
+                                    : _diasDaSemana)
+                                .contains(dia),
+                        onSelected: (marcado) => setState(() {
+                          final dias = _diasDaSemana.isEmpty
+                              ? {data.weekday}
+                              : {..._diasDaSemana};
+                          marcado ? dias.add(dia) : dias.remove(dia);
+                          // Sempre pelo menos um dia.
+                          if (dias.isNotEmpty) _diasDaSemana = dias;
+                        }),
+                      ),
+                  ],
+                ),
+              ],
             ],
             const SizedBox(height: 18),
             Row(
@@ -420,7 +491,11 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
                   child: Text(
                     data == null
                         ? fraseDoAviso(null, null, widget.agora)
-                        : fraseDoAviso(data, hora, widget.agora),
+                        : [
+                            fraseDoAviso(data, hora, widget.agora),
+                            if (_repeticao case final r?)
+                              'Repete ${textoDaRepeticao(r)}.',
+                          ].join(' '),
                     style: TextStyle(
                       fontSize: 14,
                       color: tema.colorScheme.onSurfaceVariant,

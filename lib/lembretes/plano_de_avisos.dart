@@ -7,6 +7,7 @@ import '../plataforma/banco/banco.dart';
 import '../plataforma/notificacoes/avisos.dart';
 import 'hoje.dart';
 import 'lembrete.dart';
+import 'repeticao.dart';
 import 'repositorio_lembretes.dart';
 
 /// Os avisos dos lembretes (#8, ADR 0007). As regras são funções puras, que
@@ -33,6 +34,30 @@ DateTime? quandoAvisar(Lembrete lembrete) {
   return DateTime(data.year, data.month, data.day, hora.horas, hora.minutos);
 }
 
+/// O próximo aviso que ainda vai acontecer: o de [quandoAvisar] ou, no que se
+/// repete e já passou, o da próxima vez (#9). Assim o "todo dia" avisa todo
+/// dia, mesmo sem ninguém tocar em Concluir.
+DateTime? proximoAviso(Lembrete lembrete, DateTime agora) {
+  final quando = quandoAvisar(lembrete);
+  final repeticao = lembrete.repeticao;
+  if (quando == null || quando.isAfter(agora) || repeticao == null) {
+    return quando;
+  }
+  final hora = lembrete.hora ?? horaDoAvisoDoDiaTodo;
+  var dia = lembrete.data!;
+  while (true) {
+    dia = proximaDepois(repeticao, dia);
+    final instante = DateTime(
+      dia.year,
+      dia.month,
+      dia.day,
+      hora.horas,
+      hora.minutos,
+    );
+    if (instante.isAfter(agora)) return instante;
+  }
+}
+
 /// Os avisos a agendar: só os que ainda vão acontecer, do mais cedo ao mais
 /// tarde, até o [limite].
 List<AvisoPlanejado> planoDeAvisos(
@@ -43,7 +68,7 @@ List<AvisoPlanejado> planoDeAvisos(
   final futuros = [
     for (final lembrete in pendentes)
       if (lembrete.id != null)
-        if (quandoAvisar(lembrete) case final quando?
+        if (proximoAviso(lembrete, agora) case final quando?
             when quando.isAfter(agora))
           (lembrete: lembrete, quando: quando),
   ]..sort((a, b) => a.quando.compareTo(b.quando));
@@ -64,8 +89,13 @@ String textoDoAviso(Lembrete lembrete) {
   final quando = lembrete.hora == null
       ? 'Hoje, o dia todo'
       : 'Hoje às ${horaParaTexto(lembrete.hora!)}';
+  final repeticao = lembrete.repeticao;
   final nota = lembrete.nota?.split('\n').first;
-  return nota == null ? quando : '$quando · $nota';
+  return [
+    quando,
+    if (repeticao != null) textoDaRepeticao(repeticao),
+    ?nota,
+  ].join(' · ');
 }
 
 /// A frase da folha de criar e editar, que diz se e quando o celular avisa
