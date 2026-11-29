@@ -52,6 +52,9 @@ class MeusLembretesApp extends StatelessWidget {
 
 /// As três abas na barra de baixo, sempre visíveis (NN/g, *Basic Patterns for
 /// Mobile Navigation*; Material 3, *Navigation bar*: de 3 a 5 destinos).
+/// As abas ficam vivas, uma só à mostra (#37): voltar para uma aba a mostra
+/// como estava, sem piscar vazia enquanto o banco responde, e com a mesma
+/// rolagem (Nielsen 1, visibilidade do estado).
 class Inicio extends StatefulWidget {
   const Inicio({
     super.key,
@@ -108,26 +111,29 @@ class _InicioState extends State<Inicio> {
     );
     return Scaffold(
       body: SafeArea(
-        child: switch (_aba) {
-          0 => TelaHoje(
-            lembretes: widget.lembretes,
-            agora: widget.agora,
-            avisos: widget.avisos,
-            aoMudarVazio: (vazia) => setState(() => _hojeVazia = vazia),
-            aoFalar: widget.voz == null ? null : _falar,
-          ),
-          1 => TelaAgenda(
-            lembretes: widget.lembretes,
-            agora: widget.agora,
-            avisos: widget.avisos,
-            aoEscolherDia: (dia) => _diaDaAgenda = dia,
-          ),
-          _ => TelaAjustes(
-            avisos: widget.avisos,
-            lembretes: widget.lembretes,
-            agora: widget.agora,
-          ),
-        },
+        child: IndexedStack(
+          index: _aba,
+          children: [
+            TelaHoje(
+              lembretes: widget.lembretes,
+              agora: widget.agora,
+              avisos: widget.avisos,
+              aoMudarVazio: (vazia) => setState(() => _hojeVazia = vazia),
+              aoFalar: widget.voz == null ? null : _falar,
+            ),
+            TelaAgenda(
+              lembretes: widget.lembretes,
+              agora: widget.agora,
+              avisos: widget.avisos,
+              aoEscolherDia: (dia) => _diaDaAgenda = dia,
+            ),
+            TelaAjustes(
+              avisos: widget.avisos,
+              lembretes: widget.lembretes,
+              agora: widget.agora,
+            ),
+          ],
+        ),
       ),
       // "Novo lembrete" com o texto, não só o "+" (Nielsen 6; aprovado na #3),
       // e o microfone pequeno em cima (#24, *julgamento próprio*). Na Agenda,
