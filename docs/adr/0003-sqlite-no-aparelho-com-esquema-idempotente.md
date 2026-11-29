@@ -17,7 +17,7 @@ O autor pediu SQLite, "para ser bem levinho". No financas-local, o esquema é um
 
 ## Decisão
 
-Usamos o **`sqflite`** com o esquema em **`banco/01-estrutura.sql`**, empacotado como asset e aplicado toda vez que o app abre (`CREATE TABLE/INDEX IF NOT EXISTS`), mais uma lista `adicionarColunaSeAusente` para as colunas que entram depois. Não há migrations.
+Usamos o **`sqflite`** com o esquema em **`banco/01-estrutura.sql`**, empacotado como asset e aplicado toda vez que o app abre (`CREATE TABLE/INDEX IF NOT EXISTS`), mais uma lista de colunas novas (`colunasNovas`, acrescentadas por `adicionarColunaSeAusente`) para as que entram depois. Não há migrations.
 
 ## Consequências
 
