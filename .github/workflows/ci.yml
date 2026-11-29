@@ -22,10 +22,13 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # O Gradle e os plugins do Android em cache, com a chave pelos arquivos do
+      # Gradle (#25, ADR 0006: não a setup-gradle, cujo cache padrão é proprietário).
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
+          cache: gradle
 
       # A mesma versão de quem desenvolve (ADR 0002).
       - uses: subosito/flutter-action@v2
