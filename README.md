@@ -11,6 +11,8 @@ Lembretes e tarefas no seu celular Android. Tudo fica **no aparelho**, num banco
 - **Aviso na hora**, com os botões **Concluir** e **Adiar** na própria notificação.
 - **Repetição:** todo dia, em dias da semana, todo mês ou todo ano.
 - **Agenda:** o mês num calendário, com os lembretes de cada dia.
+- **Falar o lembrete:** "me lembra de pagar a luz sexta às nove" já vira o lembrete, com Desfazer. A frase também pode ser escrita.
+- **Cópia de segurança:** exportar e importar todos os lembretes.
 - Tema claro e escuro, que segue o do celular.
 
 ## Como funciona
@@ -29,7 +31,7 @@ flowchart LR
     and -->|"notificação na hora"| voce
 ```
 
-Nada sai do celular: o app não tem servidor, não pede login e a versão de release não tem permissão de internet. Detalhes em [Dados pessoais](docs/DADOS-PESSOAIS.md).
+Nada sai do celular pelo app: ele não tem servidor, não pede login e a versão de release não tem permissão de internet. A voz, se você usar, passa pelo reconhecimento de voz do Android. Detalhes em [Dados pessoais](docs/DADOS-PESSOAIS.md).
 
 ## Para quem desenvolve
 

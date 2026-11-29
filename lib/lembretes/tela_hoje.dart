@@ -24,11 +24,15 @@ class TelaHoje extends StatefulWidget {
     required this.agora,
     this.avisos,
     this.aoMudarVazio,
+    this.aoFalar,
   });
 
   final RepositorioLembretes lembretes;
   final DateTime Function() agora;
   final Avisos? avisos;
+
+  /// Falar um lembrete (#24); sem ele, a tela vazia só oferece criar.
+  final VoidCallback? aoFalar;
 
   /// Avisa quando a tela fica vazia ou deixa de ficar: vazia, ela mostra o
   /// próprio botão de criar, e o botão flutuante sai (como no protótipo).
@@ -163,10 +167,22 @@ class _TelaHojeState extends State<TelaHoje> {
             texto:
                 'Anote o que precisa fazer e o celular avisa na hora certa, '
                 'mesmo com o app fechado.',
-            acao: FilledButton.icon(
-              onPressed: _criarOuEditar,
-              icon: const Icon(Icons.add_rounded),
-              label: const Text('Criar o primeiro lembrete'),
+            acao: Column(
+              children: [
+                FilledButton.icon(
+                  onPressed: _criarOuEditar,
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Criar o primeiro lembrete'),
+                ),
+                if (widget.aoFalar case final aoFalar?) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: aoFalar,
+                    icon: const Icon(Icons.mic_rounded),
+                    label: const Text('Falar um lembrete'),
+                  ),
+                ],
+              ],
             ),
           )
         else ...[

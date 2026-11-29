@@ -687,8 +687,8 @@ void main() {
       final lido = lerFrase('dentista sexta ou sábado', agora);
       expect(lido.titulo, 'Dentista');
       expect(lido.data, d(4, 12));
-      expect(lido.duvidas, ['mais de uma data']);
-      expect(lerFrase('amanhã às 9', agora).duvidas, ['o que lembrar']);
+      expect(lido.duvidas, ['Tem mais de uma data.']);
+      expect(lerFrase('amanhã às 9', agora).duvidas, ['Faltou o que lembrar.']);
     });
   });
 

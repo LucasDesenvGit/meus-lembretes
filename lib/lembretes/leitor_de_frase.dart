@@ -53,11 +53,11 @@ LembreteFalado lerFrase(String frase, DateTime agora) {
     }
   }
   if (_repeticoesQueOAppNaoFaz.any(texto.sobrou)) {
-    duvidas.add('uma repetição que o app não faz');
+    duvidas.add('O app não faz essa repetição.');
   }
 
   final titulo = _titulo(texto);
-  if (titulo.isEmpty) duvidas.add('o que lembrar');
+  if (titulo.isEmpty) duvidas.add('Faltou o que lembrar.');
   return (
     titulo: titulo,
     data: data,
@@ -586,9 +586,9 @@ _Quando _lerQuando(_Texto t, DateTime agora, {required bool comRepeticao}) {
     if (_horaEm(t, i) case final achada?) horas.add(achada);
   }
 
-  if (datas.toSet().length > 1) duvidas.add('mais de uma data');
+  if (datas.toSet().length > 1) duvidas.add('Tem mais de uma data.');
   if (horas.map((h) => h.$1).toSet().length > 1) {
-    duvidas.add('mais de uma hora');
+    duvidas.add('Tem mais de uma hora.');
   }
   var data = datas.firstOrNull;
   var hora = horas.firstOrNull?.$1;
@@ -617,12 +617,12 @@ _Quando _lerQuando(_Texto t, DateTime agora, {required bool comRepeticao}) {
     }
   }
   if (data != null && data.isBefore(hoje)) {
-    duvidas.add('uma data que já passou');
+    duvidas.add('A data já passou.');
   } else if (data != null &&
       hora != null &&
       !comRepeticao &&
       !_instante(data, hora).isAfter(agora)) {
-    duvidas.add('uma hora que já passou');
+    duvidas.add('A hora já passou.');
   }
   return (data: data, hora: hora, duvidas: duvidas);
 }
@@ -787,7 +787,7 @@ DateTime? _dataQueExiste(
     if (data.day != dia) continue;
     if (ano != null || !data.isBefore(hoje)) return data;
   }
-  duvidas.add('uma data que não existe');
+  duvidas.add('A data não existe.');
   return null;
 }
 

@@ -12,6 +12,9 @@
     <uses-permission
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
+    <!-- Falar o lembrete (#24, ADR 0009): só o microfone, pedido no primeiro toque
+         no botão. Sem INTERNET e sem Bluetooth: o reconhecimento é o do Android. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <application
         android:label="Meus Lembretes"
         android:name="${applicationName}"
@@ -74,6 +77,11 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- O reconhecimento de voz do Android 11+ só aparece para o app com isto
+             (#24, ADR 0009). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
         </intent>
     </queries>
 </manifest>

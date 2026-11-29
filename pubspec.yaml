@@ -15,6 +15,7 @@ dependencies:
     sdk: flutter
   flutter_local_notifications: ^23.0.4
   material_ui: ^1.11.1
+  speech_to_text: ^7.5.0
   sqflite: ^2.4.6
   timezone: ^0.11.2
 
