@@ -33,13 +33,15 @@ class Excluir extends RespostaDaFolha {
 /// A barra de aviso diz o que aconteceu (Nielsen 1), e o excluir tem
 /// Desfazer em vez de modal de confirmação (Nielsen 3; aprovado na #3).
 /// Com os [avisos], salvar um lembrete que vai avisar oferece ligar as
-/// notificações, se ainda estiverem desligadas (#8).
+/// notificações, se ainda estiverem desligadas (#8). Um lembrete novo começa
+/// no [diaInicial] (o dia escolhido na Agenda, #10), ou hoje.
 Future<void> criarOuEditar(
   BuildContext context, {
   required RepositorioLembretes lembretes,
   required DateTime Function() agora,
   Avisos? avisos,
   Lembrete? existente,
+  DateTime? diaInicial,
 }) async {
   final mensageiro = ScaffoldMessenger.of(context);
   final resposta = await showModalBottomSheet<RespostaDaFolha>(
@@ -47,7 +49,11 @@ Future<void> criarOuEditar(
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (_) => FolhaDoLembrete(existente: existente, agora: agora()),
+    builder: (_) => FolhaDoLembrete(
+      existente: existente,
+      agora: agora(),
+      diaInicial: diaInicial,
+    ),
   );
 
   void avisar(String texto, {Future<void> Function()? desfazer}) {
@@ -170,10 +176,18 @@ ButtonStyle _botaoGrande(ThemeData tema) => ButtonStyle(
 /// para quando ficou antes de salvar (Nielsen 1). Rótulo visível em todo
 /// campo, e o erro diz o campo e o que falta (WCAG 3.3.1 e 3.3.2).
 class FolhaDoLembrete extends StatefulWidget {
-  const FolhaDoLembrete({super.key, this.existente, required this.agora});
+  const FolhaDoLembrete({
+    super.key,
+    this.existente,
+    required this.agora,
+    this.diaInicial,
+  });
 
   final Lembrete? existente;
   final DateTime agora;
+
+  /// O dia de um lembrete novo; sem ele, hoje.
+  final DateTime? diaInicial;
 
   @override
   State<FolhaDoLembrete> createState() => _FolhaDoLembreteState();
@@ -184,7 +198,7 @@ class _FolhaDoLembreteState extends State<FolhaDoLembrete> {
   late final _nota = TextEditingController(text: widget.existente?.nota);
   final _focoDoTitulo = FocusNode();
   late DateTime? _data = widget.existente == null
-      ? _dia(widget.agora)
+      ? _dia(widget.diaInicial ?? widget.agora)
       : widget.existente!.data;
   late HoraDoDia? _hora = widget.existente?.hora;
   String? _erroDoTitulo;

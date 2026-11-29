@@ -64,6 +64,17 @@ class _InicioState extends State<Inicio> {
   /// Começa escondendo o botão flutuante; a tela Hoje diz se tem lembrete.
   bool _hojeVazia = true;
 
+  /// O dia escolhido na Agenda: o "+" de lá cria nele (#10).
+  DateTime? _diaDaAgenda;
+
+  void _criar({DateTime? diaInicial}) => criarOuEditar(
+    context,
+    lembretes: widget.lembretes,
+    agora: widget.agora,
+    avisos: widget.avisos,
+    diaInicial: diaInicial,
+  );
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -75,19 +86,26 @@ class _InicioState extends State<Inicio> {
             avisos: widget.avisos,
             aoMudarVazio: (vazia) => setState(() => _hojeVazia = vazia),
           ),
-          1 => const TelaAgenda(),
+          1 => TelaAgenda(
+            lembretes: widget.lembretes,
+            agora: widget.agora,
+            avisos: widget.avisos,
+            aoEscolherDia: (dia) => _diaDaAgenda = dia,
+          ),
           _ => TelaAjustes(avisos: widget.avisos),
         },
       ),
       // "Novo lembrete" com o texto, não só o "+" (Nielsen 6; aprovado na #3).
-      floatingActionButton: _aba == 0 && !_hojeVazia
+      // Na Agenda, só o "+", e o lembrete começa no dia escolhido (protótipo).
+      floatingActionButton: _aba == 1
+          ? FloatingActionButton(
+              onPressed: () => _criar(diaInicial: _diaDaAgenda),
+              tooltip: 'Novo lembrete',
+              child: const Icon(Icons.add_rounded),
+            )
+          : _aba == 0 && !_hojeVazia
           ? FloatingActionButton.extended(
-              onPressed: () => criarOuEditar(
-                context,
-                lembretes: widget.lembretes,
-                agora: widget.agora,
-                avisos: widget.avisos,
-              ),
+              onPressed: _criar,
               icon: const Icon(Icons.add_rounded),
               label: const Text(
                 'Novo lembrete',
