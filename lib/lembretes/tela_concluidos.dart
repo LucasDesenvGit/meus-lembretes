@@ -47,15 +47,18 @@ class _TelaConcluidosState extends State<TelaConcluidos> {
   Future<void> _reabrir(Lembrete lembrete) async {
     final id = lembrete.id!;
     final mensageiro = ScaffoldMessenger.of(context);
-    await widget.lembretes.reabrir(id);
+    // A vez feita de um que se repete volta para ele: o Desfazer conclui o
+    // que ficou pendente, não a cópia, que saiu (#38).
+    final pendente = await widget.lembretes.reabrir(id);
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text('Voltou para os pendentes: ${lembrete.titulo}'),
+          persist: false,
           action: SnackBarAction(
             label: 'Desfazer',
-            onPressed: () => widget.lembretes.concluir(id),
+            onPressed: () => widget.lembretes.concluir(pendente),
           ),
         ),
       );

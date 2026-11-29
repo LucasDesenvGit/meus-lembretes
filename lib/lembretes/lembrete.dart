@@ -15,6 +15,7 @@ class Lembrete {
     this.concluidoEm,
     this.adiadoPara,
     this.repeticao,
+    this.origem,
     required this.criadoEm,
   }) {
     if (titulo.trim().isEmpty) {
@@ -51,6 +52,10 @@ class Lembrete {
 
   /// Como se repete (#9); `null` é "não repete".
   final Repeticao? repeticao;
+
+  /// Na vez feita de um lembrete que se repete, o id dele (#38): desmarcar a
+  /// vez feita o traz de volta para aquele dia. `null` nos outros.
+  final int? origem;
   final DateTime criadoEm;
 
   bool get concluido => concluidoEm != null;
@@ -66,6 +71,7 @@ class Lembrete {
       other.concluidoEm == concluidoEm &&
       other.adiadoPara == adiadoPara &&
       other.repeticao == repeticao &&
+      other.origem == origem &&
       other.criadoEm == criadoEm;
 
   @override
@@ -78,6 +84,7 @@ class Lembrete {
     concluidoEm,
     adiadoPara,
     repeticao,
+    origem,
     criadoEm,
   );
 

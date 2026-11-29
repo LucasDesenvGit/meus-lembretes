@@ -40,6 +40,7 @@ erDiagram
         TEXT ConcluidoEm "AAAA-MM-DDTHH:MM:SS; NULL: pendente"
         TEXT AdiadoPara "AAAA-MM-DDTHH:MM:SS; o Adiar da notificação (#8)"
         TEXT Repeticao "dia, semana:1,3, mes:31 ou ano:02-29 (#9)"
+        INTEGER Origem "na vez feita de um que se repete: o Id dele (#38)"
         TEXT CriadoEm "AAAA-MM-DDTHH:MM:SS"
     }
 ```
@@ -49,3 +50,5 @@ erDiagram
 | `Lembrete` | cada lembrete ou tarefa, pendente ou feito | `RepositorioLembretes` (`lib/lembretes/repositorio_lembretes.dart`) |
 
 O banco também recusa título vazio e hora sem data (`CHECK`), além da conferência no Dart.
+
+**A vez feita de um que se repete (#9, #38).** Concluir um lembrete que se repete grava uma cópia feita, com a `Data` daquela vez, sem `Repeticao` e com a `Origem` no `Id` do original, e o original passa para a próxima vez. Desmarcar a cópia apaga a cópia e traz o original de volta para a `Data` dela. Se o original foi excluído ou deixou de repetir, a cópia reabre sozinha, sem `Origem`. Não há chave estrangeira: o repositório confere se o original existe.

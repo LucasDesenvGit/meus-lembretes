@@ -108,18 +108,24 @@ class _TelaAgendaState extends State<TelaAgenda> {
     final texto = concluir
         ? textoAoConcluir(lembrete, widget.agora())
         : 'Voltou para os pendentes: ${lembrete.titulo}';
-    final desfazer = concluir ? await widget.lembretes.concluir(id) : null;
-    if (!concluir) await widget.lembretes.reabrir(id);
+    final Future<void> Function() desfazer;
+    if (concluir) {
+      desfazer = await widget.lembretes.concluir(id);
+    } else {
+      // A vez feita de um que se repete volta para ele: o Desfazer conclui
+      // o que ficou pendente, não a cópia, que saiu (#38).
+      final pendente = await widget.lembretes.reabrir(id);
+      desfazer = () => widget.lembretes.concluir(pendente);
+    }
+    // A barra fecha sozinha: o feito continua na lista, e o toque no
+    // círculo também desfaz (#38).
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
           content: Text(texto),
-          action: SnackBarAction(
-            label: 'Desfazer',
-            onPressed: () =>
-                desfazer != null ? desfazer() : widget.lembretes.concluir(id),
-          ),
+          persist: false,
+          action: SnackBarAction(label: 'Desfazer', onPressed: desfazer),
         ),
       );
   }

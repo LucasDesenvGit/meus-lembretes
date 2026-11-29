@@ -245,6 +245,20 @@ void main() {
       );
     });
 
+    test('feitosHoje: só os concluídos hoje, na ordem em que vieram (#38)', () {
+      Lembrete feito(String titulo, DateTime em) =>
+          Lembrete(titulo: titulo, concluidoEm: em, criadoEm: em);
+      final agoraMesmo = feito('agora', DateTime(2026, 11, 28, 8, 59));
+      final cedo = feito('cedo', DateTime(2026, 11, 28, 0, 1));
+      final ontem = feito('ontem', DateTime(2026, 11, 27, 23, 59));
+      expect(feitosHoje([agoraMesmo, cedo, ontem], agora), [agoraMesmo, cedo]);
+      expect(feitosHoje([ontem], agora), isEmpty);
+    });
+
+    test('textoFeitoAs', () {
+      expect(textoFeitoAs(DateTime(2026, 11, 28, 8, 5, 3)), 'feito às 08:05');
+    });
+
     test('textoDoDia', () {
       expect(textoDoDia(agora), 'sábado, 28 de novembro');
       expect(textoDoDia(DateTime(2026, 3, 1)), 'domingo, 1 de março');

@@ -46,6 +46,7 @@ void main() {
       'ConcluidoEm',
       'AdiadoPara',
       'Repeticao',
+      'Origem',
       'CriadoEm',
     ]);
   });
