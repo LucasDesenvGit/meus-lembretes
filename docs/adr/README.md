@@ -39,3 +39,4 @@ Uma ADR aceita só é editada para correções ou detalhes da mesma decisão. Se
 | [0003](0003-sqlite-no-aparelho-com-esquema-idempotente.md) | SQLite no aparelho, com esquema idempotente e sem migrations | Aceita |
 | [0004](0004-versao-na-publicacao-e-changelog-um-arquivo-por-pr.md) | Versão escolhida na publicação e changelog com um arquivo por PR | Aceita |
 | [0005](0005-fonte-plus-jakarta-sans-empacotada-no-app.md) | Fonte Plus Jakarta Sans empacotada no app | Aceita |
+| [0006](0006-cache-do-gradle-na-ci-pela-setup-java.md) | Cache do Gradle na CI pela setup-java, sem a setup-gradle | Aceita |
