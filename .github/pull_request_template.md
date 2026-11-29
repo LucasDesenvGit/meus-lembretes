@@ -19,7 +19,7 @@ Closes #<!-- número da issue -->
 - [ ] Em `feat` e `fix`, um arquivo `changelog.d/<nome-da-branch>.md` (modelo em `changelog.d/LEIA-ME.md`)
 - [ ] `dart format --set-exit-if-changed .`, `flutter analyze` e `flutter test` limpos
 - [ ] Regra nova com teste (função pura em tabela; banco no SQLite real; tela com `testWidgets` e `meetsGuideline`); bug corrigido com teste que falhava antes
-- [ ] Mudou o banco? `CREATE TABLE/INDEX IF NOT EXISTS` no `banco/01-estrutura.sql`; coluna nova também na lista `adicionarColunaSeAusente`; diagrama do `docs/BANCO-DE-DADOS.md`; `feat(banco)!` no título
+- [ ] Mudou o banco? `CREATE TABLE/INDEX IF NOT EXISTS` no `banco/01-estrutura.sql`; coluna nova também na lista `colunasNovas`; diagrama do `docs/BANCO-DE-DADOS.md`; `feat(banco)!` no título
 - [ ] Mudou tela, notificação ou texto? Segue o `docs/UI-UX.md`; o princípio de cada decisão está aqui; visual novo aprovado pelo autor
 - [ ] Conferido num celular de verdade? Diga o que foi conferido, ou "não conferido no celular"
 - [ ] Simples e enxuto (`docs/SIMPLICIDADE.md`): pacote, camada ou check novo tem um segundo uso real ou uma falha medida

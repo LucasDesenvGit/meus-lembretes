@@ -23,7 +23,7 @@ Você escreve e revisa o app, que é inteiro em Flutter (ADR 0002). **Cada regra
 3. **Visual novo:** confira se o protótipo da #3 já respondeu. Se não, pergunte ao autor antes, com opções numeradas.
 4. **Onde fica:** `lib/<assunto>/` (modelo, `repositorio_<assunto>.dart`, regras em funções puras, telas); o que é de todos em `lib/plataforma/` ou `lib/compartilhado/` (só com um segundo uso real).
 5. **Regra em função pura**, que recebe o "agora" como parâmetro (nunca `DateTime.now()` dentro dela), com teste em tabela.
-6. **Banco:** `banco/01-estrutura.sql` e a lista `adicionarColunaSeAusente`; consulta só com `?`; teste no SQLite real.
+6. **Banco:** `banco/01-estrutura.sql` e a lista `colunasNovas` (`lib/plataforma/banco/banco.dart`); consulta só com `?`; teste no SQLite real.
 7. **Tela:** `testWidgets` do comportamento, `meetsGuideline` (alvo de toque, nome, contraste) e fonte em 200% sem cortar texto (veja `test/app_test.dart`).
 8. **Docs no mesmo PR:** `docs/DADOS-PESSOAIS.md` (dado ou permissão nova), `docs/BANCO-DE-DADOS.md` (tabela) e o `changelog.d/` em `feat` e `fix`.
 

@@ -13,18 +13,22 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.11.1
+  sqflite: ^2.4.6
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.7
 
 flutter:
   uses-material-design: true
 
-  # A licença da fonte vai junto e aparece em Ajustes › Licenças (OFL 1.1, ADR 0005).
   assets:
+    # A licença da fonte vai junto e aparece em Ajustes › Licenças (OFL 1.1, ADR 0005).
     - assets/fontes/OFL.txt
+    # O esquema do banco, aplicado toda vez que o app abre (ADR 0003).
+    - banco/01-estrutura.sql
 
   fonts:
     - family: Plus Jakarta Sans
