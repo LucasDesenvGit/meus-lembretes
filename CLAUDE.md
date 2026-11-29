@@ -47,7 +47,7 @@ As ferramentas desta máquina ficam no `D:\ferramentas` (Flutter, Android SDK, c
 ## Banco (SQLite, sem migrations)
 
 - `banco/01-estrutura.sql` é idempotente (`CREATE TABLE/INDEX IF NOT EXISTS`, tabela nova no fim) e é aplicado toda vez que o app abre ([ADR 0003](docs/adr/0003-sqlite-no-aparelho-com-esquema-idempotente.md)). Nunca apagar nem renomear coluna em uso.
-- **Coluna nova numa tabela existente:** uma linha na lista `adicionarColunaSeAusente` do esquema, não no SQL.
+- **Coluna nova numa tabela existente:** na `CREATE TABLE` e uma linha na lista `colunasNovas` (`lib/plataforma/banco/banco.dart`), que a acrescenta com `adicionarColunaSeAusente` em quem já tem o banco.
 - Consultas **só parametrizadas** (`?`), nunca SQL montado com texto do usuário.
 - **Data e hora** em `TEXT` ISO 8601, na hora local de parede (`2026-11-28T08:00`), nunca o instante em UTC: o lembrete das 8h continua às 8h se o fuso mudar.
 - **Mudou a estrutura:** o SQL, a lista de colunas, o diagrama de [docs/BANCO-DE-DADOS.md](docs/BANCO-DE-DADOS.md) e `feat(banco)!:` no commit. Dado pessoal novo entra em [docs/DADOS-PESSOAIS.md](docs/DADOS-PESSOAIS.md) no mesmo PR.

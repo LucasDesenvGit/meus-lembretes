@@ -4,26 +4,46 @@ Um SQLite dentro do armazenamento privado do app, sem migrations ([ADR 0003](adr
 
 ## Como o esquema é aplicado
 
-1. Toda vez que o app abre, ele roda o `banco/01-estrutura.sql` (empacotado como asset). Tudo ali é `CREATE TABLE/INDEX IF NOT EXISTS`, então rodar de novo não muda nada.
-2. Depois, a lista `adicionarColunaSeAusente` do esquema acrescenta as colunas que entraram depois que a tabela já existia (confere no `PRAGMA table_info`).
+1. Toda vez que o app abre, `abrirBanco` (`lib/plataforma/banco/banco.dart`) roda o `banco/01-estrutura.sql`, empacotado como asset. Tudo ali é `CREATE TABLE/INDEX IF NOT EXISTS`, então rodar de novo não muda nada.
+2. Depois, a lista `colunasNovas` acrescenta, com `adicionarColunaSeAusente`, as colunas que entraram depois que a tabela já existia (confere no `PRAGMA table_info`).
+3. Os dois passos vão numa transação só: se um comando falha, nada muda.
+
+O app separa os comandos pelo `;` e tira os comentários `--`: não use `;` dentro de texto no SQL. Aplicar o esquema num banco com 500 lembretes leva menos de 1,5 ms no computador (#5).
 
 ## Mudar a estrutura
 
 | Mudança | Onde |
 |---|---|
 | Tabela ou índice novo | no fim do `banco/01-estrutura.sql`, com `IF NOT EXISTS` |
-| Coluna nova numa tabela que já existe | na `CREATE TABLE` (para quem instala do zero) **e** uma linha na lista `adicionarColunaSeAusente` (para quem já tem o banco) |
+| Coluna nova numa tabela que já existe | na `CREATE TABLE` (para quem instala do zero) **e** uma linha na lista `colunasNovas` (para quem já tem o banco) |
 | Apagar ou renomear coluna em uso | não: deixe a velha, crie a nova e copie os dados num bloco de transição |
 
 No mesmo PR: o diagrama abaixo, um teste no SQLite real e `feat(banco)!:` no commit. Dado pessoal novo entra em [DADOS-PESSOAIS.md](DADOS-PESSOAIS.md).
 
 ## Formato dos dados
 
-- **Nomes:** tabelas e colunas em português, em `PascalCase` (`Lembrete`, `DataHora`), como no financas-local.
-- **Data e hora:** `TEXT` ISO 8601 na hora local de parede (`2026-11-28T08:00`); só data, `2026-11-28`. Nunca o instante em UTC.
+- **Nomes:** tabelas e colunas em português, em `PascalCase` (`Lembrete`, `ConcluidoEm`), como no financas-local.
+- **Data e hora:** `TEXT` ISO 8601 no relógio de parede, sem fuso: o dia como `2026-11-28`, a hora como `08:00` e um instante como `2026-11-28T08:00:15`. Nunca o instante em UTC. A conversão fica em `lib/lembretes/lembrete.dart`, que recusa dia ou hora que não existem.
 - **Sim ou não:** `INTEGER` 0 ou 1.
 - **Consultas:** só parametrizadas (`?`).
 
 ## Modelo
 
-As tabelas chegam com a [#5](https://github.com/LucasDesenvGit/meus-lembretes/issues/5), e o diagrama entra aqui no mesmo PR.
+```mermaid
+erDiagram
+    Lembrete {
+        INTEGER Id PK "AUTOINCREMENT: id excluído não volta"
+        TEXT Titulo "obrigatório, não vazio"
+        TEXT Nota "opcional"
+        TEXT Data "AAAA-MM-DD; NULL: sem data"
+        TEXT Hora "HH:MM; NULL: o dia todo; só com Data"
+        TEXT ConcluidoEm "AAAA-MM-DDTHH:MM:SS; NULL: pendente"
+        TEXT CriadoEm "AAAA-MM-DDTHH:MM:SS"
+    }
+```
+
+| Tabela | O que guarda | Quem lê e grava |
+|---|---|---|
+| `Lembrete` | cada lembrete ou tarefa, pendente ou feito | `RepositorioLembretes` (`lib/lembretes/repositorio_lembretes.dart`) |
+
+O banco também recusa título vazio e hora sem data (`CHECK`), além da conferência no Dart.

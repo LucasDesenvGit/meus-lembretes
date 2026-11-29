@@ -53,6 +53,25 @@ void main() {
           expect(contraste(p.borda, p.fundo), greaterThanOrEqualTo(3));
         },
       );
+
+      test('o texto do cartão de resumo tem 4,5:1 em todo o degradê', () {
+        for (final parada in p.destaque) {
+          expect(contraste(p.destaqueTexto, parada), greaterThanOrEqualTo(4.5));
+          expect(contraste(p.destaqueSuave, parada), greaterThanOrEqualTo(4.5));
+        }
+      });
+
+      test(
+        'o círculo de feito e o visto dentro dele têm 3:1 (WCAG 1.4.11)',
+        () {
+          expect(
+            contraste(p.positivoTexto, p.positivo),
+            greaterThanOrEqualTo(3),
+          );
+          expect(contraste(p.positivo, p.superficie), greaterThanOrEqualTo(3));
+          expect(contraste(p.negativo, p.superficie), greaterThanOrEqualTo(3));
+        },
+      );
     });
   }
 }
