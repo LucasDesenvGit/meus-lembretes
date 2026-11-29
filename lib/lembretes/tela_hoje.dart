@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../compartilhado/aba.dart';
 import '../plataforma/tema/paleta.dart';
+import 'folha_lembrete.dart';
 import 'hoje.dart';
 import 'lembrete.dart';
 import 'lista.dart';
@@ -11,13 +12,23 @@ import 'tela_concluidos.dart';
 /// A tela inicial (#7): o resumo do dia e os grupos Atrasados, Hoje,
 /// Próximos 7 dias e Sem data (Shneiderman: *overview first*). Concluir é um
 /// toque, com Desfazer na barra de aviso (Nielsen 3); os concluídos ficam a
-/// um toque, no botão do topo (*progressive disclosure*). As regras estão em
-/// `hoje.dart`.
+/// um toque, no botão do topo (*progressive disclosure*). Tocar no texto de
+/// um lembrete abre a edição (#6). As regras estão em `hoje.dart`; a tela se
+/// refaz sozinha quando o repositório avisa que algo mudou.
 class TelaHoje extends StatefulWidget {
-  const TelaHoje({super.key, required this.lembretes, required this.agora});
+  const TelaHoje({
+    super.key,
+    required this.lembretes,
+    required this.agora,
+    this.aoMudarVazio,
+  });
 
   final RepositorioLembretes lembretes;
   final DateTime Function() agora;
+
+  /// Avisa quando a tela fica vazia ou deixa de ficar: vazia, ela mostra o
+  /// próprio botão de criar, e o botão flutuante sai (como no protótipo).
+  final ValueChanged<bool>? aoMudarVazio;
 
   @override
   State<TelaHoje> createState() => _TelaHojeState();
@@ -26,6 +37,9 @@ class TelaHoje extends StatefulWidget {
 class _TelaHojeState extends State<TelaHoje> {
   List<Lembrete>? _pendentes;
   List<Lembrete> _concluidos = const [];
+
+  /// O que já foi dito ao [TelaHoje.aoMudarVazio]; `null` antes do 1º carregamento.
+  bool? _avisouVazia;
 
   /// Os que acabaram de ser concluídos e ainda aparecem riscados.
   final _saindo = <int>{};
@@ -37,11 +51,13 @@ class _TelaHojeState extends State<TelaHoje> {
   void initState() {
     super.initState();
     _ciclo = AppLifecycleListener(onResume: _carregar);
+    widget.lembretes.addListener(_carregar);
     _carregar();
   }
 
   @override
   void dispose() {
+    widget.lembretes.removeListener(_carregar);
     _ciclo.dispose();
     super.dispose();
   }
@@ -55,18 +71,29 @@ class _TelaHojeState extends State<TelaHoje> {
       _concluidos = concluidos;
       _saindo.clear();
     });
+    if (_vazia != _avisouVazia) {
+      _avisouVazia = _vazia;
+      widget.aoMudarVazio?.call(_vazia);
+    }
   }
+
+  /// Nada pendente e nada feito hoje.
+  bool get _vazia =>
+      _pendentes != null &&
+      _pendentes!.isEmpty &&
+      resumoDoDia(_pendentes!, _concluidos, widget.agora()).feitosHoje == 0;
 
   Future<void> _concluir(Lembrete lembrete) async {
     final id = lembrete.id!;
     final semAnimacao = MediaQuery.disableAnimationsOf(context);
     final mensageiro = ScaffoldMessenger.of(context);
+    // Risca primeiro e só depois conclui: o aviso do repositório refaz a
+    // lista, e o lembrete sairia antes de a pessoa ver o risco.
     setState(() => _saindo.add(id));
-    await widget.lembretes.concluir(id);
     if (!semAnimacao) {
       await Future<void>.delayed(const Duration(milliseconds: 250));
     }
-    await _carregar();
+    await widget.lembretes.concluir(id);
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -74,24 +101,25 @@ class _TelaHojeState extends State<TelaHoje> {
           content: Text('Concluído: ${lembrete.titulo}'),
           action: SnackBarAction(
             label: 'Desfazer',
-            onPressed: () async {
-              await widget.lembretes.reabrir(id);
-              await _carregar();
-            },
+            onPressed: () => widget.lembretes.reabrir(id),
           ),
         ),
       );
   }
 
-  Future<void> _abrirConcluidos() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) =>
-            TelaConcluidos(lembretes: widget.lembretes, agora: widget.agora),
-      ),
-    );
-    await _carregar();
-  }
+  void _abrirConcluidos() => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          TelaConcluidos(lembretes: widget.lembretes, agora: widget.agora),
+    ),
+  );
+
+  void _criarOuEditar([Lembrete? existente]) => criarOuEditar(
+    context,
+    lembretes: widget.lembretes,
+    agora: widget.agora,
+    existente: existente,
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +141,6 @@ class _TelaHojeState extends State<TelaHoje> {
     }
     final grupos = agruparParaHoje(pendentes, agora);
     final resumo = resumoDoDia(pendentes, _concluidos, agora);
-    final nada = pendentes.isEmpty && resumo.feitosHoje == 0;
 
     (Color, Color) coresDo(GrupoDeHoje grupo) => switch (grupo) {
       GrupoDeHoje.atrasados => (p.negativo, p.negativoSuave),
@@ -126,13 +153,18 @@ class _TelaHojeState extends State<TelaHoje> {
       titulo: 'Hoje',
       acao: botaoConcluidos,
       filhos: [
-        if (nada)
-          const AvisoVazio(
+        if (_vazia)
+          AvisoVazio(
             icone: Icons.notifications_none_rounded,
             titulo: 'Nada para lembrar ainda',
             texto:
                 'Anote o que precisa fazer e o celular avisa na hora certa, '
                 'mesmo com o app fechado.',
+            acao: FilledButton.icon(
+              onPressed: _criarOuEditar,
+              icon: const Icon(Icons.add_rounded),
+              label: const Text('Criar o primeiro lembrete'),
+            ),
           )
         else ...[
           const SizedBox(height: 16),
@@ -158,6 +190,7 @@ class _TelaHojeState extends State<TelaHoje> {
                     atrasado: estaAtrasado(lembrete, agora),
                     feito: _saindo.contains(lembrete.id),
                     onAlternar: () => _concluir(lembrete),
+                    onAbrir: () => _criarOuEditar(lembrete),
                   ),
               ],
             ),

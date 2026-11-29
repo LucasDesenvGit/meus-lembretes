@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:sqflite/sqflite.dart';
 
 import 'lembrete.dart';
@@ -5,7 +6,10 @@ import 'lembrete.dart';
 /// Os lembretes no banco (#5): o único lugar com SQL de lembretes, sempre
 /// parametrizado com `?` (ADR 0003). O [agora] vem de fora para os testes
 /// passarem uma hora fixa.
-class RepositorioLembretes {
+///
+/// Avisa quem estiver ouvindo depois de cada mudança (#6): as telas se
+/// refazem sozinhas, venha a mudança de onde vier.
+class RepositorioLembretes extends ChangeNotifier {
   RepositorioLembretes(this._banco, {this._agora = DateTime.now});
 
   final DatabaseExecutor _banco;
@@ -26,6 +30,7 @@ class RepositorioLembretes {
       criadoEm: _agoraSemFracao(),
     );
     final id = await _banco.insert('Lembrete', _paraLinha(novo));
+    notifyListeners();
     return Lembrete(
       id: id,
       titulo: novo.titulo,
@@ -34,6 +39,15 @@ class RepositorioLembretes {
       hora: novo.hora,
       criadoEm: novo.criadoEm,
     );
+  }
+
+  /// Põe de volta um lembrete excluído, com o mesmo id (o Desfazer do
+  /// excluir, #6). O id não foi reaproveitado: a tabela usa AUTOINCREMENT.
+  Future<void> restaurar(Lembrete lembrete) async {
+    final id = lembrete.id;
+    if (id == null) throw ArgumentError('lembrete sem id: use criar');
+    await _banco.insert('Lembrete', {'Id': id, ..._paraLinha(lembrete)});
+    notifyListeners();
   }
 
   /// Grava o título, a nota, a data e a hora de um lembrete que já existe.
@@ -48,8 +62,10 @@ class RepositorioLembretes {
     await _alterarUm(id, linha);
   }
 
-  Future<void> excluir(int id) =>
-      _banco.delete('Lembrete', where: 'Id = ?', whereArgs: [id]);
+  Future<void> excluir(int id) async {
+    await _banco.delete('Lembrete', where: 'Id = ?', whereArgs: [id]);
+    notifyListeners();
+  }
 
   /// Marca como feito agora.
   Future<void> concluir(int id) =>
@@ -97,6 +113,7 @@ class RepositorioLembretes {
       whereArgs: [id],
     );
     if (alterados != 1) throw StateError('lembrete $id não existe');
+    notifyListeners();
   }
 
   DateTime _agoraSemFracao() {

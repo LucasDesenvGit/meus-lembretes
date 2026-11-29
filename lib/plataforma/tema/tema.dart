@@ -65,6 +65,39 @@ ThemeData temaDoApp(Brightness brilho) {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
     ),
+    // O "Novo lembrete" do protótipo: primária, canto 18 (#6).
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: p.primaria,
+      foregroundColor: p.primariaTexto,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+    ),
+    bottomSheetTheme: BottomSheetThemeData(
+      backgroundColor: p.superficie,
+      surfaceTintColor: Colors.transparent,
+      dragHandleColor: p.borda,
+    ),
+    // Borda dos campos e dos atalhos com 3:1 sobre o fundo (WCAG 1.4.11).
+    inputDecorationTheme: InputDecorationTheme(
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.borda),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.borda),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide(color: p.primaria, width: 2),
+      ),
+    ),
+    chipTheme: ChipThemeData(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      side: WidgetStateBorderSide.resolveWith(
+        (estados) =>
+            BorderSide(color: escolhido(estados) ? p.primariaSuave : p.borda),
+      ),
+    ),
     textTheme: TextTheme(
       headlineLarge: TextStyle(
         fontSize: 34,

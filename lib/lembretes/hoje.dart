@@ -111,6 +111,15 @@ String? textoQuando(Lembrete lembrete, DateTime agora) {
   return hora == null ? dia : '$dia, $hora';
 }
 
+/// Para quando o lembrete está marcado, para a frase da folha de criar e a
+/// barra de aviso (Nielsen 1): "hoje às 10:30", "amanhã, o dia todo",
+/// "seg., 30 de nov. às 09:00" ou "sem data".
+String textoDoAgendamento(DateTime? data, HoraDoDia? hora, DateTime agora) {
+  if (data == null) return 'sem data';
+  final dia = rotuloDoDia(data, agora);
+  return hora == null ? '$dia, o dia todo' : '$dia às ${horaParaTexto(hora)}';
+}
+
 /// Quando foi feito: "feito hoje, 08:00", "feito sáb., 28 de nov., 18:00".
 String textoFeito(DateTime concluidoEm, DateTime agora) {
   final hora = horaParaTexto((

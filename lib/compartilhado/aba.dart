@@ -124,19 +124,21 @@ class TituloDeSecao extends StatelessWidget {
   }
 }
 
-/// Tela vazia que ensina o que vai aparecer ali (NN/g, *Designing Empty
-/// States in Complex Applications*).
+/// Tela vazia que ensina o que vai aparecer ali e oferece a próxima [acao]
+/// (NN/g, *Designing Empty States in Complex Applications*).
 class AvisoVazio extends StatelessWidget {
   const AvisoVazio({
     super.key,
     required this.icone,
     required this.titulo,
     required this.texto,
+    this.acao,
   });
 
   final IconData icone;
   final String titulo;
   final String texto;
+  final Widget? acao;
 
   @override
   Widget build(BuildContext context) {
@@ -160,6 +162,7 @@ class AvisoVazio extends StatelessWidget {
             ),
             textAlign: TextAlign.center,
           ),
+          if (acao != null) ...[const SizedBox(height: 20), acao!],
         ],
       ),
     );

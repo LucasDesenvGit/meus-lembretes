@@ -19,6 +19,8 @@ Future<(RepositorioLembretes, Relogio)> repositorio() async {
 }
 
 void main() {
+  testesDoDesfazerEDosAvisos();
+
   test(
     'criar devolve com o id e a hora de criação, e buscar devolve igual',
     () async {
@@ -222,5 +224,50 @@ void main() {
       'terceiro',
       'segundo',
     ]);
+  });
+}
+
+void testesDoDesfazerEDosAvisos() {
+  test(
+    'restaurar põe de volta o excluído, com o mesmo id e tudo igual',
+    () async {
+      final (repo, relogio) = await repositorio();
+      final criado = await repo.criar(
+        titulo: 'Pagar a luz',
+        nota: 'código de barras no e-mail',
+        data: DateTime(2026, 11, 30),
+        hora: (horas: 9, minutos: 0),
+      );
+      relogio.agora = DateTime(2026, 11, 28, 10);
+      await repo.concluir(criado.id!);
+      final antes = (await repo.buscar(criado.id!))!;
+
+      await repo.excluir(criado.id!);
+      await repo.restaurar(antes);
+
+      expect(await repo.buscar(criado.id!), antes);
+    },
+  );
+
+  test('avisa quem está ouvindo a cada mudança, e só nelas', () async {
+    final (repo, _) = await repositorio();
+    var avisos = 0;
+    repo.addListener(() => avisos++);
+
+    final criado = await repo.criar(titulo: 'A');
+    await repo.salvar(
+      Lembrete(id: criado.id, titulo: 'B', criadoEm: criado.criadoEm),
+    );
+    await repo.concluir(criado.id!);
+    await repo.reabrir(criado.id!);
+    final antes = (await repo.buscar(criado.id!))!;
+    await repo.excluir(criado.id!);
+    await repo.restaurar(antes);
+    expect(avisos, 6);
+
+    await repo.pendentes();
+    await repo.concluidos();
+    await repo.buscar(criado.id!);
+    expect(avisos, 6, reason: 'ler não avisa');
   });
 }

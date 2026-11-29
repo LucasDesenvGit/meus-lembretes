@@ -20,6 +20,8 @@ Lembrete lembrete(
 );
 
 void main() {
+  testesDoAgendamento();
+
   group('agruparParaHoje', () {
     test(
       'separa nos grupos, na ordem do protótipo, mantendo a ordem de cada um',
@@ -259,6 +261,28 @@ void main() {
         2,
       );
       expect(diasEntre(DateTime(2026, 12, 31), DateTime(2027, 1, 1)), 1);
+    });
+  });
+}
+
+void testesDoAgendamento() {
+  group('textoDoAgendamento (a frase da folha e da barra de aviso)', () {
+    final casos = <String, (DateTime?, HoraDoDia?, String)>{
+      'hoje com hora': (
+        DateTime(2026, 11, 28),
+        (horas: 10, minutos: 30),
+        'hoje às 10:30',
+      ),
+      'amanhã, dia todo': (DateTime(2026, 11, 29), null, 'amanhã, o dia todo'),
+      'outro dia com hora': (
+        DateTime(2026, 11, 30),
+        (horas: 9, minutos: 0),
+        'seg., 30 de nov. às 09:00',
+      ),
+      'sem data': (null, null, 'sem data'),
+    };
+    casos.forEach((caso, e) {
+      test(caso, () => expect(textoDoAgendamento(e.$1, e.$2, agora), e.$3));
     });
   });
 }

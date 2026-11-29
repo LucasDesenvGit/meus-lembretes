@@ -29,7 +29,14 @@ class _TelaConcluidosState extends State<TelaConcluidos> {
   @override
   void initState() {
     super.initState();
+    widget.lembretes.addListener(_carregar);
     _carregar();
+  }
+
+  @override
+  void dispose() {
+    widget.lembretes.removeListener(_carregar);
+    super.dispose();
   }
 
   Future<void> _carregar() async {
@@ -41,7 +48,6 @@ class _TelaConcluidosState extends State<TelaConcluidos> {
     final id = lembrete.id!;
     final mensageiro = ScaffoldMessenger.of(context);
     await widget.lembretes.reabrir(id);
-    await _carregar();
     mensageiro
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -49,10 +55,7 @@ class _TelaConcluidosState extends State<TelaConcluidos> {
           content: Text('Voltou para os pendentes: ${lembrete.titulo}'),
           action: SnackBarAction(
             label: 'Desfazer',
-            onPressed: () async {
-              await widget.lembretes.concluir(id);
-              await _carregar();
-            },
+            onPressed: () => widget.lembretes.concluir(id),
           ),
         ),
       );
