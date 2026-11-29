@@ -103,6 +103,18 @@ class RepositorioLembretes extends ChangeNotifier {
     return linhas.map(_deLinha).toList();
   }
 
+  /// Todos os lembretes, pendentes e feitos, com data de [de] até [ate]
+  /// (inclusive), em ordem de dia e hora: o que a Agenda mostra (#10).
+  Future<List<Lembrete>> doPeriodo(DateTime de, DateTime ate) async {
+    final linhas = await _banco.query(
+      'Lembrete',
+      where: 'Data BETWEEN ? AND ?',
+      whereArgs: [dataParaTexto(de), dataParaTexto(ate)],
+      orderBy: 'Data, Hora IS NOT NULL, Hora, CriadoEm, Id',
+    );
+    return linhas.map(_deLinha).toList();
+  }
+
   /// Os concluídos, do mais recente ao mais antigo.
   Future<List<Lembrete>> concluidos({int limite = 200}) async {
     final linhas = await _banco.query(

@@ -37,7 +37,7 @@ void main() {
         expect(find.text('Nada para lembrar ainda'), findsOneWidget);
 
         await irPara(tester, 'Agenda');
-        expect(find.text('O mês num relance'), findsOneWidget);
+        expect(find.text('novembro de 2026'), findsOneWidget);
         expect(find.text('Nada para lembrar ainda'), findsNothing);
 
         await irPara(tester, 'Ajustes');

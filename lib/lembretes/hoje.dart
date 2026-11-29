@@ -141,13 +141,13 @@ String rotuloDoDia(DateTime dia, DateTime agora) {
       return 'amanhã';
   }
   final ano = dia.year == agora.year ? '' : ' de ${dia.year}';
-  return '${_semanaCurta[dia.weekday - 1]}, ${dia.day} de '
-      '${_mesCurto[dia.month - 1]}$ano';
+  return '${semanaCurta[dia.weekday - 1]}, ${dia.day} de '
+      '${mesesCurtos[dia.month - 1]}$ano';
 }
 
 /// "sábado, 28 de novembro", o dia em cima do título da tela.
 String textoDoDia(DateTime dia) =>
-    '${_semana[dia.weekday - 1]}, ${dia.day} de ${_mes[dia.month - 1]}';
+    '${nomesDaSemana[dia.weekday - 1]}, ${dia.day} de ${nomesDosMeses[dia.month - 1]}';
 
 /// Quantos dias do calendário vão de [de] até [ate] (negativo se [ate] já
 /// passou), sem errar na troca de horário de verão.
@@ -157,7 +157,7 @@ int diasEntre(DateTime de, DateTime ate) => DateTime.utc(
   ate.day,
 ).difference(DateTime.utc(de.year, de.month, de.day)).inDays;
 
-const _semana = [
+const nomesDaSemana = [
   'segunda-feira',
   'terça-feira',
   'quarta-feira',
@@ -166,8 +166,8 @@ const _semana = [
   'sábado',
   'domingo',
 ];
-const _semanaCurta = ['seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.', 'dom.'];
-const _mes = [
+const semanaCurta = ['seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.', 'dom.'];
+const nomesDosMeses = [
   'janeiro',
   'fevereiro',
   'março',
@@ -181,7 +181,7 @@ const _mes = [
   'novembro',
   'dezembro',
 ];
-const _mesCurto = [
+const mesesCurtos = [
   'jan.',
   'fev.',
   'mar.',
