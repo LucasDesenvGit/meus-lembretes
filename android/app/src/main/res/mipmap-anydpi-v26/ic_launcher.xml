@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ícone adaptável (#17, aprovado na #3): o sino com o visto no degradê da marca
+     do financas-local. O monocromático serve aos ícones temáticos do Android 13+. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@drawable/ic_launcher_fundo" />
+    <foreground android:drawable="@drawable/ic_launcher_frente" />
+    <monochrome android:drawable="@drawable/ic_launcher_frente" />
+</adaptive-icon>

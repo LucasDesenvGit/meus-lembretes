@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O degradê da marca do financas-local (#B9B6FF para #9FD2F6, de cima à esquerda para baixo à direita). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient
+        android:type="linear"
+        android:angle="315"
+        android:startColor="#B9B6FF"
+        android:endColor="#9FD2F6" />
+</shape>

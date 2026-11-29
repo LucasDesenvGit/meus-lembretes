@@ -30,8 +30,19 @@ void main() {
         expect(find.text('O mês num relance'), findsOneWidget);
         expect(find.text('Nada para lembrar ainda'), findsNothing);
 
+        await irPara(tester, 'Ajustes');
+        expect(find.text('Tudo fica neste celular'), findsOneWidget);
+
         await irPara(tester, 'Hoje');
         expect(find.text('Nada para lembrar ainda'), findsOneWidget);
+      });
+
+      testWidgets('Ajustes › Licenças abre a tela de licenças', (tester) async {
+        await abrirApp(tester, brilho);
+        await irPara(tester, 'Ajustes');
+        await tester.tap(find.text('Licenças'));
+        await tester.pumpAndSettle();
+        expect(find.byType(LicensePage), findsOneWidget);
       });
 
       testWidgets('usa o tema do celular', (tester) async {
@@ -45,7 +56,7 @@ void main() {
       ) async {
         final semantica = tester.ensureSemantics();
         await abrirApp(tester, brilho);
-        for (final aba in ['Hoje', 'Agenda']) {
+        for (final aba in ['Hoje', 'Agenda', 'Ajustes']) {
           await irPara(tester, aba);
           await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
           await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
@@ -65,8 +76,10 @@ void main() {
 
           await abrirApp(tester, brilho);
           expect(tester.takeException(), isNull);
-          await irPara(tester, 'Agenda');
-          expect(tester.takeException(), isNull);
+          for (final aba in ['Agenda', 'Ajustes']) {
+            await irPara(tester, aba);
+            expect(tester.takeException(), isNull);
+          }
         },
       );
     });

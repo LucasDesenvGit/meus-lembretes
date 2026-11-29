@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'agenda/tela_agenda.dart';
+import 'ajustes/tela_ajustes.dart';
 import 'lembretes/tela_hoje.dart';
 import 'plataforma/tema/tema.dart';
 
@@ -23,8 +24,8 @@ class MeusLembretesApp extends StatelessWidget {
   }
 }
 
-/// As abas na barra de baixo, sempre visíveis (NN/g, *Basic Patterns for
-/// Mobile Navigation*; Material 3, *Navigation bar*).
+/// As três abas na barra de baixo, sempre visíveis (NN/g, *Basic Patterns for
+/// Mobile Navigation*; Material 3, *Navigation bar*: de 3 a 5 destinos).
 class Inicio extends StatefulWidget {
   const Inicio({super.key});
 
@@ -41,7 +42,8 @@ class _InicioState extends State<Inicio> {
       body: SafeArea(
         child: switch (_aba) {
           0 => const TelaHoje(),
-          _ => const TelaAgenda(),
+          1 => const TelaAgenda(),
+          _ => const TelaAjustes(),
         },
       ),
       bottomNavigationBar: NavigationBar(
@@ -57,6 +59,10 @@ class _InicioState extends State<Inicio> {
             icon: Icon(Icons.calendar_month_outlined),
             selectedIcon: Icon(Icons.calendar_month_rounded),
             label: 'Agenda',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.tune_rounded),
+            label: 'Ajustes',
           ),
         ],
       ),
