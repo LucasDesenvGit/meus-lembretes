@@ -59,7 +59,7 @@ Pasta principal nova ganha um README de 10 a 20 linhas, apontando para cá em ve
 
 | Meta | Limite | Como medir |
 |---|---|---|
-| Tamanho do `.apk` (arm64) | até 15 MB | `flutter build apk --release --split-per-abi --analyze-size` |
+| Tamanho do `.apk` (arm64) | até 20 MB (o esqueleto da #4 já tem 14,7 MB) | `flutter build apk --release --split-per-abi --analyze-size` |
 | Abrir do zero até a lista aparecer | até 1 s | `adb shell am start -W` (o `TotalTime`) |
 | Memória com 500 lembretes | até 120 MB | `adb shell dumpsys meminfo` |
 | Aviso atrasado | até 1 min da hora marcada | conferido no celular, com o app fechado |

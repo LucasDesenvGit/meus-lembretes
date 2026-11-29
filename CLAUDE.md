@@ -41,6 +41,8 @@ As ferramentas desta máquina ficam no `D:\ferramentas` (Flutter, Android SDK, c
 - **Uma pasta por assunto** em `lib/<assunto>/` (ex.: `lib/lembretes/`), com o modelo, o repositório, as regras e as telas dele; o que é de todos fica em `lib/plataforma/` (banco, notificações, tema) e `lib/compartilhado/` (widgets padrão).
 - **Tela grande:** a tela guarda o estado e fala com o repositório; os widgets de apresentação só recebem dados e avisam por callback; a regra vai para funções puras em `<assunto>/<regra>.dart`.
 - **Estado** com o que o Flutter já tem (`ChangeNotifier`, `ValueNotifier`, `ListenableBuilder`); navegação pelo `Navigator`. Pacote de estado ou de rotas pede ADR.
+- **Material pelo `package:material_ui/material_ui.dart`**: no Flutter 3.50 ele saiu do SDK para um pacote próprio.
+- **A skill `flutter-no-projeto`** (`.claude/skills/`) é o roteiro de todo trabalho no app: tela, regra, banco e revisão.
 
 ## Banco (SQLite, sem migrations)
 
