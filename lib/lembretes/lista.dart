@@ -27,7 +27,9 @@ class BlocoDeLinhas extends StatelessWidget {
 
 /// Um lembrete numa lista (#7): o círculo de concluir, com alvo de toque de
 /// 48 dp e o nome dito ao leitor de tela (WCAG 2.5.8 e 1.1.1), o título e,
-/// embaixo, quando é e o começo da nota. Só mostra: quem decide o que o toque
+/// embaixo, quando é e o começo da nota. O círculo já mostra o visto, na cor
+/// da borda, para não parecer o de escolher um item da lista (#39; Nielsen 2
+/// e 4; aprovado pelo autor). Só mostra: quem decide o que o toque
 /// faz é a tela, por [onAlternar] (o círculo) e [onAbrir] (o texto, que abre
 /// a edição, #6).
 class LinhaDeLembrete extends StatelessWidget {
@@ -52,10 +54,10 @@ class LinhaDeLembrete extends StatelessWidget {
   /// Como se repete, já em texto ("todo dia"), ou `null`.
   final String? repeticao;
 
-  /// Pinta o círculo e o "quando" na cor de alerta.
+  /// Pinta o círculo, o visto e o "quando" na cor de alerta.
   final bool atrasado;
 
-  /// Círculo cheio com o visto e o título riscado.
+  /// Círculo cheio na cor positiva, com o visto claro, e o título riscado.
   final bool feito;
   final VoidCallback onAlternar;
   final VoidCallback? onAbrir;
@@ -112,13 +114,15 @@ class LinhaDeLembrete extends StatelessWidget {
                           color: atrasado ? p.negativo : p.borda,
                         ),
                 ),
-                child: feito
-                    ? Icon(
-                        Icons.check_rounded,
-                        size: 15,
-                        color: p.positivoTexto,
-                      )
-                    : null,
+                child: Icon(
+                  Icons.check_rounded,
+                  size: 15,
+                  color: feito
+                      ? p.positivoTexto
+                      : atrasado
+                      ? p.negativo
+                      : p.borda,
+                ),
               ),
             ),
             const SizedBox(width: 4),
