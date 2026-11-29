@@ -24,7 +24,7 @@ jobs:
 
       # O Gradle e os plugins do Android em cache, com a chave pelos arquivos do
       # Gradle (#25, ADR 0006: não a setup-gradle, cujo cache padrão é proprietário).
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "17"
