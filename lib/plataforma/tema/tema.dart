@@ -35,6 +35,12 @@ ThemeData temaDoApp(Brightness brilho) {
     surfaceTint: Colors.transparent,
     outline: p.borda,
     outlineVariant: p.linha,
+    // A barra de aviso (Desfazer) usa as cores invertidas do tema.
+    inverseSurface: p.textoForte,
+    onInverseSurface: p.superficie,
+    inversePrimary: brilho == Brightness.dark
+        ? Paleta.claro.primariaForte
+        : Paleta.escuro.primaria,
   );
 
   bool escolhido(Set<WidgetState> estados) =>
@@ -42,7 +48,14 @@ ThemeData temaDoApp(Brightness brilho) {
 
   return ThemeData(
     colorScheme: cores,
+    extensions: [p],
     scaffoldBackgroundColor: p.fundo,
+    appBarTheme: AppBarTheme(
+      backgroundColor: p.fundo,
+      foregroundColor: p.textoForte,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    ),
     // Aprovada na #3 e empacotada no app (ADR 0005).
     fontFamily: familiaDaFonte,
     cardTheme: CardThemeData(

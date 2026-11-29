@@ -32,7 +32,7 @@ Você escreve e revisa o app, que é inteiro em Flutter (ADR 0002). **Cada regra
 - Nomes em português, no guia do Dart: `TelaHoje`, `RepositorioLembretes`, `proximaOcorrencia`, arquivos em `snake_case`.
 - `import 'package:material_ui/material_ui.dart';`: no Flutter 3.50 o Material saiu para um pacote próprio (o `package:flutter/material.dart` não é usado aqui).
 - Widget de apresentação sem estado recebe dados e callbacks; a tela guarda o estado com `setState`, `ChangeNotifier` ou `ValueNotifier`.
-- Cor só do tema (`Theme.of(context).colorScheme`), nunca `Color(0x...)` na tela: a paleta mora em `lib/plataforma/tema/paleta.dart`.
+- Cor só do tema, nunca `Color(0x...)` na tela: `Theme.of(context).colorScheme` ou, para o que ele não tem (degradê do resumo, verde de feito), `context.paleta`; a paleta mora em `lib/plataforma/tema/paleta.dart`.
 - Comentário da classe com a issue, a ADR e o princípio de UI/UX (`/// #7: grupos por dia (Shneiderman: overview first).`).
 
 ## Antes de dizer que terminou

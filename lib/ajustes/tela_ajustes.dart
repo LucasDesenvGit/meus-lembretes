@@ -12,7 +12,7 @@ class TelaAjustes extends StatelessWidget {
     return Aba(
       titulo: 'Ajustes',
       filhos: [
-        const _TituloDaSecao('Seus dados'),
+        const TituloDeSecao('Seus dados'),
         const Card(
           child: ListTile(
             leading: Icon(Icons.lock_outline_rounded),
@@ -23,7 +23,7 @@ class TelaAjustes extends StatelessWidget {
             ),
           ),
         ),
-        const _TituloDaSecao('Sobre'),
+        const TituloDeSecao('Sobre'),
         Card(
           child: ListTile(
             leading: const Icon(Icons.description_outlined),
@@ -37,32 +37,6 @@ class TelaAjustes extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// Título de seção em versalete, como os grupos da tela Hoje no protótipo.
-class _TituloDaSecao extends StatelessWidget {
-  const _TituloDaSecao(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) {
-    final tema = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 28, 4, 8),
-      child: Semantics(
-        header: true,
-        child: Text(
-          texto.toUpperCase(),
-          style: tema.textTheme.labelMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            letterSpacing: 0.8,
-            color: tema.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
     );
   }
 }

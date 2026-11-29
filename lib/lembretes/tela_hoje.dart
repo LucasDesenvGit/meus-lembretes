@@ -1,25 +1,289 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../compartilhado/aba.dart';
+import '../plataforma/tema/paleta.dart';
+import 'hoje.dart';
+import 'lembrete.dart';
+import 'lista.dart';
+import 'repositorio_lembretes.dart';
+import 'tela_concluidos.dart';
 
-/// A tela inicial. #4: só a casca; a lista de atrasados, hoje e próximos chega
-/// na #7 (Shneiderman: *overview first*).
-class TelaHoje extends StatelessWidget {
-  const TelaHoje({super.key});
+/// A tela inicial (#7): o resumo do dia e os grupos Atrasados, Hoje,
+/// Próximos 7 dias e Sem data (Shneiderman: *overview first*). Concluir é um
+/// toque, com Desfazer na barra de aviso (Nielsen 3); os concluídos ficam a
+/// um toque, no botão do topo (*progressive disclosure*). As regras estão em
+/// `hoje.dart`.
+class TelaHoje extends StatefulWidget {
+  const TelaHoje({super.key, required this.lembretes, required this.agora});
+
+  final RepositorioLembretes lembretes;
+  final DateTime Function() agora;
+
+  @override
+  State<TelaHoje> createState() => _TelaHojeState();
+}
+
+class _TelaHojeState extends State<TelaHoje> {
+  List<Lembrete>? _pendentes;
+  List<Lembrete> _concluidos = const [];
+
+  /// Os que acabaram de ser concluídos e ainda aparecem riscados.
+  final _saindo = <int>{};
+
+  /// Ao voltar para o app, a lista se refaz (o dia pode ter virado).
+  late final AppLifecycleListener _ciclo;
+
+  @override
+  void initState() {
+    super.initState();
+    _ciclo = AppLifecycleListener(onResume: _carregar);
+    _carregar();
+  }
+
+  @override
+  void dispose() {
+    _ciclo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _carregar() async {
+    final pendentes = await widget.lembretes.pendentes();
+    final concluidos = await widget.lembretes.concluidos();
+    if (!mounted) return;
+    setState(() {
+      _pendentes = pendentes;
+      _concluidos = concluidos;
+      _saindo.clear();
+    });
+  }
+
+  Future<void> _concluir(Lembrete lembrete) async {
+    final id = lembrete.id!;
+    final semAnimacao = MediaQuery.disableAnimationsOf(context);
+    final mensageiro = ScaffoldMessenger.of(context);
+    setState(() => _saindo.add(id));
+    await widget.lembretes.concluir(id);
+    if (!semAnimacao) {
+      await Future<void>.delayed(const Duration(milliseconds: 250));
+    }
+    await _carregar();
+    mensageiro
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('Concluído: ${lembrete.titulo}'),
+          action: SnackBarAction(
+            label: 'Desfazer',
+            onPressed: () async {
+              await widget.lembretes.reabrir(id);
+              await _carregar();
+            },
+          ),
+        ),
+      );
+  }
+
+  Future<void> _abrirConcluidos() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            TelaConcluidos(lembretes: widget.lembretes, agora: widget.agora),
+      ),
+    );
+    await _carregar();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return const Aba(
+    final agora = widget.agora();
+    final pendentes = _pendentes;
+    final p = context.paleta;
+    final botaoConcluidos = FilledButton.tonalIcon(
+      onPressed: _abrirConcluidos,
+      icon: const Icon(Icons.checklist_rounded),
+      label: const Text('Concluídos'),
+    );
+
+    if (pendentes == null) {
+      return Aba(
+        titulo: 'Hoje',
+        sobretitulo: textoDoDia(agora),
+        filhos: const [],
+      );
+    }
+    final grupos = agruparParaHoje(pendentes, agora);
+    final resumo = resumoDoDia(pendentes, _concluidos, agora);
+    final nada = pendentes.isEmpty && resumo.feitosHoje == 0;
+
+    (Color, Color) coresDo(GrupoDeHoje grupo) => switch (grupo) {
+      GrupoDeHoje.atrasados => (p.negativo, p.negativoSuave),
+      GrupoDeHoje.hoje => (p.primariaForte, p.primariaSuave),
+      _ => (p.textoSuave, p.superficie2),
+    };
+
+    return Aba(
+      sobretitulo: textoDoDia(agora),
       titulo: 'Hoje',
+      acao: botaoConcluidos,
       filhos: [
-        AvisoVazio(
-          icone: Icons.notifications_none_rounded,
-          titulo: 'Nada para lembrar ainda',
-          texto:
-              'Anote o que precisa fazer e o celular avisa na hora certa, '
-              'mesmo com o app fechado.',
-        ),
+        if (nada)
+          const AvisoVazio(
+            icone: Icons.notifications_none_rounded,
+            titulo: 'Nada para lembrar ainda',
+            texto:
+                'Anote o que precisa fazer e o celular avisa na hora certa, '
+                'mesmo com o app fechado.',
+          )
+        else ...[
+          const SizedBox(height: 16),
+          _CartaoResumo(resumo: resumo, saudacao: saudacao(agora)),
+          for (final (:grupo, :lembretes) in grupos) ...[
+            TituloDeSecao(
+              grupo.titulo,
+              cor: coresDo(grupo).$1,
+              fundoDaContagem: coresDo(grupo).$2,
+              contagem: lembretes.length,
+            ),
+            BlocoDeLinhas(
+              linhas: [
+                for (final lembrete in lembretes)
+                  LinhaDeLembrete(
+                    key: ValueKey(lembrete.id),
+                    titulo: lembrete.titulo,
+                    quando: textoQuando(lembrete, agora),
+                    iconeQuando: lembrete.hora == null
+                        ? Icons.event_outlined
+                        : Icons.schedule_rounded,
+                    nota: lembrete.nota?.split('\n').first,
+                    atrasado: estaAtrasado(lembrete, agora),
+                    feito: _saindo.contains(lembrete.id),
+                    onAlternar: () => _concluir(lembrete),
+                  ),
+              ],
+            ),
+          ],
+        ],
       ],
+    );
+  }
+}
+
+/// O cartão do topo, no degradê da marca: a saudação, quantos faltam hoje,
+/// os atrasados e o anel de feitos sobre o total do dia (aprovado na #3).
+class _CartaoResumo extends StatelessWidget {
+  const _CartaoResumo({required this.resumo, required this.saudacao});
+
+  final ResumoDoDia resumo;
+  final String saudacao;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.paleta;
+    final (principal, detalhe) = textosDoResumo(resumo);
+    final total = resumo.paraHoje + resumo.feitosHoje;
+    final lado = MediaQuery.textScalerOf(context).scale(62).clamp(62.0, 124.0);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: p.destaque,
+          stops: const [0, 0.55, 1],
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  saudacao,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: p.destaqueSuave,
+                  ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  principal,
+                  style: TextStyle(
+                    fontSize: 19,
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                    color: p.destaqueTexto,
+                  ),
+                ),
+                if (detalhe != null)
+                  Text(
+                    detalhe,
+                    style: TextStyle(fontSize: 13, color: p.destaqueSuave),
+                  ),
+              ],
+            ),
+          ),
+          if (total > 0) ...[
+            const SizedBox(width: 16),
+            Semantics(
+              label: '${resumo.feitosHoje} de $total feitos hoje',
+              container: true,
+              excludeSemantics: true,
+              // O anel cresce com a fonte do sistema, até o dobro (WCAG
+              // 1.4.4), e o texto de dentro encolhe se ainda não couber.
+              child: SizedBox.square(
+                dimension: lado,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    SizedBox.square(
+                      dimension: lado,
+                      child: CircularProgressIndicator(
+                        value: resumo.feitosHoje / total,
+                        strokeWidth: 6,
+                        strokeCap: StrokeCap.round,
+                        color: p.primaria,
+                        backgroundColor: p.destaqueTexto.withValues(
+                          alpha: 0.14,
+                        ),
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${resumo.feitosHoje}/$total',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w800,
+                                color: p.destaqueTexto,
+                              ),
+                            ),
+                            Text(
+                              'feitos',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: p.destaqueSuave,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
