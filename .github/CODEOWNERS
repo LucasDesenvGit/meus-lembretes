@@ -1,0 +1,7 @@
+# Revisor padrão de tudo no repositório.
+* @LucasDesenvGit
+
+# Mudanças sensíveis: banco, permissões do Android e publicação.
+/banco/                         @LucasDesenvGit
+/android/app/src/main/AndroidManifest.xml   @LucasDesenvGit
+/.github/workflows/             @LucasDesenvGit

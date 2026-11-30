@@ -21,20 +21,8 @@ key.properties
 /coverage/
 *.g.dart.tmp
 
-# ------------------------------------------------------------------
-# Android (o resto do android/ é versionado)
-# ------------------------------------------------------------------
-/android/.gradle/
+# O que é do Android (Gradle, chave de assinatura) está no android/.gitignore.
 /android/.kotlin/
-/android/local.properties
-/android/app/debug/
-/android/app/profile/
-/android/app/release/
-/android/gradlew
-/android/gradlew.bat
-/android/gradle/wrapper/gradle-wrapper.jar
-/android/captures/
-GeneratedPluginRegistrant.java
 
 # ------------------------------------------------------------------
 # Editores e sistema

@@ -1,0 +1,52 @@
+# CI: formato, análise, testes e o .apk de depuração em todo PR e push (#4).
+# O job "build" junta o resultado e é o check obrigatório do develop e da main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: app (formato, análise, testes e .apk)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # O Gradle e os plugins do Android em cache, com a chave pelos arquivos do
+      # Gradle (#25, ADR 0006: não a setup-gradle, cujo cache padrão é proprietário).
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+
+      # A mesma versão de quem desenvolve (ADR 0002).
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+          channel: stable
+          cache: true
+
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
+
+  build:
+    name: build
+    if: always()
+    needs: [app]
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.app.result }}" = success

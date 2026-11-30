@@ -1,0 +1,48 @@
+name: meus_lembretes
+description: "Lembretes e tarefas no celular Android, com tudo no aparelho."
+publish_to: "none"
+
+# Não mexa num PR: a versão muda só na publicação, e o número de build vem da CI (ADR 0004).
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.1"
+
+dependencies:
+  file_picker: ^13.4.1
+  flutter:
+    sdk: flutter
+  flutter_local_notifications: ^23.0.4
+  material_ui: ^1.11.1
+  speech_to_text: ^7.5.0
+  sqflite: ^2.4.6
+  timezone: ^0.11.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  sqflite_common_ffi: ^2.4.7
+
+flutter:
+  uses-material-design: true
+
+  assets:
+    # A licença da fonte vai junto e aparece em Ajustes › Licenças (OFL 1.1, ADR 0005).
+    - assets/fontes/OFL.txt
+    # O esquema do banco, aplicado toda vez que o app abre (ADR 0003).
+    - banco/01-estrutura.sql
+
+  fonts:
+    - family: Plus Jakarta Sans
+      fonts:
+        - asset: assets/fontes/PlusJakartaSans-Regular.ttf
+        - asset: assets/fontes/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fontes/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fontes/PlusJakartaSans-Bold.ttf
+          weight: 700
+        - asset: assets/fontes/PlusJakartaSans-ExtraBold.ttf
+          weight: 800

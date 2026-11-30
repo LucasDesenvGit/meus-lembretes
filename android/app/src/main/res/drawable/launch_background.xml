@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tela de abertura na cor do fundo do tema, sem o clarão branco no escuro (#17).
+     No Android 12+, o sistema desenha o ícone do app por cima desta cor. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/fundo" />
+</layer-list>
